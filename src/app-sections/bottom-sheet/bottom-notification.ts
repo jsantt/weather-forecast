@@ -1,4 +1,5 @@
 import { css, html, LitElement } from 'lit';
+import { property } from 'lit/decorators.js';
 
 import './install-button';
 import '../../common-components/svg-icon';
@@ -8,6 +9,9 @@ class BottomNotification extends LitElement {
     return 'bottom-notification';
   }
 
+  @property({ type: Boolean, reflect: true })
+  fixToTop: boolean = false;
+
   static get styles() {
     return css`
       :host {
@@ -15,30 +19,30 @@ class BottomNotification extends LitElement {
       }
 
       :host([fix-to-top]) .content {
+        background: var(--background-topmost);
+        border-radius: 1.5rem;
+
         position: fixed;
-        top: 0;
+        top: var(--space-m);
         bottom: auto;
+
+        left: 0.5rem;
+        right: 0.5rem;
+      }
+
+      @media only screen and (min-width: 800px) {
+        :host([fix-to-top]) .content {
+          max-width: 40rem;
+          margin-left: auto;
+          margin-right: auto;
+        }
       }
 
       .content {
-        background: var(--background-topmost);
-
-        border-radius: 1.8rem;
-
-        box-shadow: var(--box-shadow);
-
         display: grid;
         grid-template-columns: auto auto;
-        max-width: 456px;
 
-        padding: var(--space-l);
-        margin: 0 auto 0 auto;
-
-        position: fixed;
-        bottom: max(0.5rem, var(--safe-area-inset-bottom));
-        left: 0.5rem;
-        right: 0.5rem;
-        z-index: 999;
+        padding: var(--space-l) var(--space-l) var(--space-xl) var(--space-l);
       }
 
       section {
