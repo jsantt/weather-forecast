@@ -99,6 +99,16 @@ class ExternalLinks extends LitElement {
               <span>revontulet</span>
             </a>
           </div>
+
+          <div class="icon-container icon-container-weather">
+            <svg-icon medium path="assets/image/icons.svg#star"></svg-icon>
+          </div>
+
+          <div class="link">
+            <a href="https://www.ursa.fi/taivaalla/tahtikartta/">
+              <span>Ursan tähtikartta</span>
+            </a>
+          </div>
         </nav>
       </weather-section>
     `;
