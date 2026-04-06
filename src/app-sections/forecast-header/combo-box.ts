@@ -10,7 +10,7 @@ class ComboBox extends LitElement {
   }
 
   @query('#comboInput')
-  _combobox?: HTMLInputElement;
+  private combobox!: HTMLInputElement;
 
   @property({ type: String, reflect: true })
   currentValue?: string;
@@ -213,9 +213,10 @@ class ComboBox extends LitElement {
 
   render() {
     // This is needed for iOS to show the city inside combobox when
-    // navigating back from other page using iOS,
-    if (this._combobox?.value === '' && this.currentValue) {
-      this._combobox.value = this.currentValue;
+    // navigating back from other page using iOS
+    // Notice that this.combobox is undefined in the first render
+    if (this.combobox?.value === '' && this.currentValue) {
+      this.combobox.value = this.currentValue;
     }
 
     return html`
@@ -273,8 +274,7 @@ class ComboBox extends LitElement {
   }
 
   private onInput() {
-    const inputValue = this._combobox?.value;
-    this._filteredItems = this._filterItems(inputValue);
+    this._filteredItems = this._filterItems(this.combobox.value);
     this._openCombobox();
   }
 
@@ -285,8 +285,8 @@ class ComboBox extends LitElement {
   updated(changedProperties: Map<string, any>) {
     changedProperties.forEach((_, propName) => {
       if (propName === 'currentValue') {
-        if (this.currentValue && this._combobox) {
-          this._combobox.value = this.currentValue;
+        if (this.currentValue) {
+          this.combobox.value = this.currentValue;
         }
 
         if (this.currentValue === '') {
@@ -360,7 +360,7 @@ class ComboBox extends LitElement {
   }
 
   _highlightMatch(city: string) {
-    const inputValue = this._combobox?.value;
+    const inputValue = this.combobox.value;
     if (!inputValue) {
       return html`${city}`;
     }
@@ -375,7 +375,7 @@ class ComboBox extends LitElement {
 
   _closeCombobox() {
     this._open = false;
-    if (this._combobox?.value === '') {
+    if (this.combobox.value === '') {
       this.currentValue = this._previousValue;
     }
   }
@@ -424,7 +424,6 @@ class ComboBox extends LitElement {
         if (selectedItem !== undefined) {
           selectedItem.click();
         }
-
         break;
       }
       case 27:
