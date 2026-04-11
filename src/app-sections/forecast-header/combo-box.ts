@@ -232,7 +232,7 @@ class ComboBox extends LitElement {
           <input
             id="comboInput"
             @input=${() => this.onInput()}
-            @keydown=${(ev: KeyboardEvent) => this.onKeyDown(ev)}
+            @keydown=${this._onKeyPress}
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
@@ -276,10 +276,6 @@ class ComboBox extends LitElement {
   private onInput() {
     this._filteredItems = this._filterItems(this.combobox.value);
     this._openCombobox();
-  }
-
-  private onKeyDown(ev: KeyboardEvent) {
-    this._onKeyPress(ev);
   }
 
   updated(changedProperties: Map<string, any>) {
@@ -402,15 +398,22 @@ class ComboBox extends LitElement {
    * @param {*} event
    */
   _onKeyPress(event: KeyboardEvent) {
+    const items = this.shadowRoot?.querySelectorAll('li') ?? [];
+    const lastIndex = items.length - 1;
+
     switch (event.keyCode) {
       case 40 /* arrow DOWN */:
-        this._focusIndex += 1;
+        if (this._focusIndex < lastIndex) {
+          this._focusIndex += 1;
+        }
 
         this._setFocus(this._focusIndex);
         break;
 
       case 38 /* arrow UP */:
-        this._focusIndex -= 1;
+        if (this._focusIndex > 0) {
+          this._focusIndex -= 1;
+        }
         this._setFocus(this._focusIndex);
         break;
 
@@ -419,8 +422,7 @@ class ComboBox extends LitElement {
         event.preventDefault();
 
         // and simulate a click on the "focused" item
-        const selectedItem =
-          this.shadowRoot?.querySelectorAll('li')[this._focusIndex];
+        const selectedItem = items[this._focusIndex];
         if (selectedItem !== undefined) {
           selectedItem.click();
         }
