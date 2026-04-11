@@ -38,6 +38,9 @@ class ComboBox extends LitElement {
   private _focusIndex: number = -1;
 
   @state()
+  private typedValue: string = '';
+
+  @state()
   private _previousValue?: string;
 
   static get styles() {
@@ -212,13 +215,6 @@ class ComboBox extends LitElement {
   }
 
   render() {
-    // This is needed for iOS to show the city inside combobox when
-    // navigating back from other page using iOS
-    // Notice that this.combobox is undefined in the first render
-    if (this.combobox?.value === '' && this.currentValue) {
-      this.combobox.value = this.currentValue;
-    }
-
     return html`
       <form autocomplete="off" spellcheck="false">
         <label id="paikka" for="comboInput"> Valitse paikka </label>
@@ -232,12 +228,12 @@ class ComboBox extends LitElement {
           <input
             id="comboInput"
             @input=${() => this.onInput()}
-            @keydown=${this._onKeyPress}
+            @keydown=${this.onKeyPress}
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
             spellcheck="false"
-            .value=${this.currentValue ?? ''}
+            .value=${this.typedValue}
             type="text"
             name="paikka"
             aria-label="Sää paikassa"
@@ -253,15 +249,15 @@ class ComboBox extends LitElement {
           ></svg-icon>
           <smooth-expand ?expanded="${this._open}">
             <ul
-              @mouseover="${this._clearSelected}"
+              @mouseover="${this.clearSelected}"
               id="combobox-list"
               aria-labelledBy="label"
               role="listbox"
             >
               ${this._filteredItems.map((item) => {
-                return html` <li tabindex="-1" @click="${this._onItemClick}">
+                return html` <li tabindex="-1" @click="${this.onItemClick}">
                   <a href="${item.city}">
-                    ${this._highlightMatch(item.city)}
+                    ${this.highlightMatch(item.city)}
                     <input type="hidden" .value="${item.city}" />
                   </a>
                 </li>`;
@@ -274,24 +270,23 @@ class ComboBox extends LitElement {
   }
 
   private onInput() {
-    this._filteredItems = this._filterItems(this.combobox.value);
-    this._openCombobox();
+    this.typedValue = this.combobox.value;
+    this._filteredItems = this.filterItems(this.typedValue);
+    this.openCombobox();
   }
 
   updated(changedProperties: Map<string, any>) {
     changedProperties.forEach((_, propName) => {
       if (propName === 'currentValue') {
-        if (this.currentValue) {
-          this.combobox.value = this.currentValue;
-        }
+        this.typedValue = this.currentValue ?? '';
 
         if (this.currentValue === '') {
           this._filteredItems = this.items;
-          this._openCombobox();
+          this.openCombobox();
 
           this._focusIndex = -1;
         } else {
-          this._closeCombobox();
+          this.closeCombobox();
         }
       }
 
@@ -311,20 +306,25 @@ class ComboBox extends LitElement {
     if (this.currentValue !== undefined && this.currentValue.length > 0) {
       this._previousValue = this.currentValue;
     }
-    this._dispatch('combo-box.clicked');
+    this.dispatch('combo-box.clicked');
   }
 
   refresh() {
-    if (this.currentValue === '') {
-      this.currentValue = this._previousValue;
+    if (this.typedValue === '') {
+      this.typedValue = this._previousValue ?? '';
     }
-    this._closeCombobox();
 
-    this._dispatch('combo-box.new-value', this.currentValue);
+    if (this.currentValue === '' && this.typedValue) {
+      this.currentValue = this.typedValue;
+    }
+
+    this.closeCombobox();
+
+    this.dispatch('combo-box.new-value', this.typedValue);
   }
 
-  _setFocus(itemIndex: number) {
-    this._clearSelected();
+  private setFocus(itemIndex: number) {
+    this.clearSelected();
 
     const items = this.shadowRoot?.querySelectorAll('li');
 
@@ -340,7 +340,7 @@ class ComboBox extends LitElement {
     }
   }
 
-  _filterItems(filterText?: string): { city: string }[] {
+  private filterItems(filterText?: string): { city: string }[] {
     if (!filterText) {
       return this.items;
     }
@@ -355,8 +355,8 @@ class ComboBox extends LitElement {
     return filtered ?? [];
   }
 
-  _highlightMatch(city: string) {
-    const inputValue = this.combobox.value;
+  private highlightMatch(city: string) {
+    const inputValue = this.typedValue;
     if (!inputValue) {
       return html`${city}`;
     }
@@ -365,29 +365,32 @@ class ComboBox extends LitElement {
       >${city.substr(inputValue.length)}`;
   }
 
-  _openCombobox() {
+  private openCombobox() {
     this._open = true;
   }
 
-  _closeCombobox() {
+  private closeCombobox() {
     this._open = false;
-    if (this.combobox.value === '') {
+    if (this.typedValue === '') {
       this.currentValue = this._previousValue;
     }
   }
 
-  _onItemClick(event) {
+  private onItemClick(event) {
     let clickedElement = event.target.querySelector('input');
     if (clickedElement === null) {
       clickedElement = event.target.parentElement.querySelector('input');
     }
 
-    this._dispatch('combo-box.new-value', clickedElement.value);
+    const selectedValue = clickedElement.value;
+    this.currentValue = selectedValue;
+    this.typedValue = selectedValue;
+    this.dispatch('combo-box.new-value', selectedValue);
 
-    this._closeCombobox();
+    this.closeCombobox();
   }
 
-  _clearSelected() {
+  private clearSelected() {
     this.shadowRoot?.querySelectorAll('li').forEach((item) => {
       item.removeAttribute('aria-selected');
     });
@@ -397,7 +400,7 @@ class ComboBox extends LitElement {
    * Handle keyboard navigation
    * @param {*} event
    */
-  _onKeyPress(event: KeyboardEvent) {
+  private onKeyPress(event: KeyboardEvent) {
     const items = this.shadowRoot?.querySelectorAll('li') ?? [];
     const lastIndex = items.length - 1;
 
@@ -407,14 +410,14 @@ class ComboBox extends LitElement {
           this._focusIndex += 1;
         }
 
-        this._setFocus(this._focusIndex);
+        this.setFocus(this._focusIndex);
         break;
 
       case 38 /* arrow UP */:
         if (this._focusIndex > 0) {
           this._focusIndex -= 1;
         }
-        this._setFocus(this._focusIndex);
+        this.setFocus(this._focusIndex);
         break;
 
       case 13: {
@@ -429,13 +432,13 @@ class ComboBox extends LitElement {
         break;
       }
       case 27:
-        this._closeCombobox();
+        this.closeCombobox();
         break;
       default:
     }
   }
 
-  _dispatch(eventName: string, message?: string) {
+  private dispatch(eventName: string, message?: string) {
     const event = new CustomEvent(eventName, {
       detail: message,
       bubbles: true,
