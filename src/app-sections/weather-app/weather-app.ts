@@ -320,12 +320,58 @@ class WeatherApp extends LitElement {
   async locationChanged(event: CustomEvent) {
     this._location = { ...event.detail };
 
-    if (this._location && this._location.city) {
-      this._radiation = await getRadiationData(this._location);
-      //updateJsonLdRadiation(this._radiation)
-
-      document.title = `Sääennuste - ${this._location.city}`;
+    if (!(this._location && this._location.city)) {
+      return;
     }
+
+    const pageTitle = `Sääennuste - ${this._location.city}`;
+    const pageDescription = `Ilmatieteen laitoksen sääennuste ${this._location.city}. Näe paikallinen sää nyt, huomenna ja 10 päivän ennuste helposti.`;
+    const pageUrl = window.location.href;
+
+    document.title = pageTitle;
+    this.setMetaTag('name', 'description', pageDescription);
+    this.setMetaTag('property', 'og:title', pageTitle);
+    this.setMetaTag('property', 'og:description', pageDescription);
+    this.setMetaTag('property', 'og:url', pageUrl);
+    this.setMetaTag('name', 'twitter:title', pageTitle);
+    this.setMetaTag('name', 'twitter:description', pageDescription);
+    this.setMetaTag(
+      'name',
+      'twitter:image',
+      'https://sääennuste.fi/assets/image/weather-icon-192x192.png'
+    );
+    this.setCanonicalLink(pageUrl);
+
+    this._radiation = await getRadiationData(this._location);
+    //updateJsonLdRadiation(this._radiation)
+  }
+
+  private setMetaTag(
+    attribute: 'name' | 'property',
+    key: string,
+    content: string
+  ) {
+    const selector =
+      attribute === 'name' ? `meta[name="${key}"]` : `meta[property="${key}"]`;
+    let element = document.head.querySelector<HTMLMetaElement>(selector);
+    if (!element) {
+      element = document.createElement('meta');
+      element.setAttribute(attribute, key);
+      document.head.appendChild(element);
+    }
+    element.setAttribute('content', content);
+  }
+
+  private setCanonicalLink(href: string) {
+    let link = document.head.querySelector<HTMLLinkElement>(
+      'link[rel="canonical"]'
+    );
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'canonical';
+      document.head.appendChild(link);
+    }
+    link.href = href;
   }
 
   constructor() {

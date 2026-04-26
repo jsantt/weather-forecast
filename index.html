@@ -11,7 +11,6 @@
       content="O67ss9-w0gmRwjho6xFlPmmq3vdrlaKRBrMujs1MmfY"
     />
     <title>Sääennuste.fi - Luotettava Ilmatieteen laitoksen sääennuste</title>
-    <link rel="canonical" href="https://xn--sennuste-0za.fi/" />
 
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
@@ -263,6 +262,18 @@
         background: var(--background);
       }
 
+      .seo-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+
       .sun-icon {
         display: block;
         margin: auto;
@@ -327,10 +338,33 @@
       content="Luotettava Ilmatieteen laitoksen sääennuste - paras esitysmuoto.
       Näe sääasemien tiedot nyt ja sää tänään, huomenna ja 10 vrk vaivattomasti."
     />
+    <meta property="og:locale" content="fi_FI" />
+    <meta name="robots" content="index, follow" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sääennuste.fi - Luotettava Ilmatieteen laitoksen sääennuste" />
+    <meta name="twitter:description" content="Luotettava Ilmatieteen laitoksen sääennuste. Näe paikallinen sää nyt, huomenna ja 10 päivän ennuste helposti." />
+    <meta name="theme-color" content="#323232" />
+    <meta name="twitter:image" content="https://sääennuste.fi/assets/image/weather-icon-192x192.png" />
+    <link rel="alternate" hreflang="fi" href="https://sääennuste.fi/" />
 
     <link rel="canonical" href="https://sääennuste.fi/" />
 
-    <script type="application/ld+json" id="website-ld"></script>
+    <script type="application/ld+json" id="website-ld">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "url": "https://sääennuste.fi",
+        "name": "Sääennuste.fi",
+        "inLanguage": "fi",
+        "description": "Luotettava Ilmatieteen laitoksen sääennuste. Näe paikallinen sää nyt, huomenna ja 10 päivän ennuste helposti.",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Sääennuste.fi"
+        },
+        "image": "https://sääennuste.fi/ios/512.png",
+        "sameAs": ["https://www.facebook.com/saaennuste.fi"]
+      }
+    </script>
     <script type="application/ld+json" id="observations-ld"></script>
     <script type="application/ld+json" id="radiation-ld"></script>
 
@@ -341,6 +375,15 @@
     ></script>
   </head>
   <body>
+    <div class="seo-hidden" aria-hidden="true">
+      <h1>Sääennuste.fi – Ilmatieteen laitoksen sääennuste</h1>
+      <p>
+        Sääennuste.fi näyttää paikallisen sääennusteen, lämpötilan, ilmanpaineen,
+        ilmankosteuden ja lumen syvyyden. Valitse kaupunki tai käytä sijaintiasi
+        nähdäksesi sää nyt, huomenna ja 10 päivän ennuste helposti.
+      </p>
+    </div>
+
     <weather-app></weather-app>
 
     <script>
