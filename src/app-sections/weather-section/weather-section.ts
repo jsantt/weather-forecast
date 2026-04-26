@@ -37,23 +37,8 @@ class WeatherSection extends LitElement {
         padding: var(--margin);
       }
 
-      :host([gray]) .lifted-heading {
-        background-color: var(--color-gray);
-        color: var(--color-dark);
-      }
-
       :host([pink]) .lifted-heading {
         background-color: var(--color-pink);
-        color: var(--color-dark);
-      }
-
-      :host([yellow]) .lifted-heading {
-        background-color: var(--color-yellow);
-        color: var(--color-dark);
-      }
-
-      :host([green]) .lifted-heading {
-        background-color: var(--color-green);
         color: var(--color-dark);
       }
 
@@ -61,7 +46,7 @@ class WeatherSection extends LitElement {
         display: flex;
         justify-content: space-between;
       }
-  
+
       svg-icon {
         align-self: center;
         padding-right: calc(var(--margin) - 4px);
@@ -79,8 +64,8 @@ class WeatherSection extends LitElement {
 
       .lifted-heading {
         margin-bottom: 0;
-        background-color: var(--color-blue);
-        color: var(--color-light);
+        background-color: var(--background-middle);
+        color: var(--color-dark);
 
         display: inline-block;
         padding: 0.16rem var(--space-l) var(--space-s) var(--space-l);

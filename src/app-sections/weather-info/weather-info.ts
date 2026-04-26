@@ -61,7 +61,7 @@ class WeatherInfo extends LitElement {
 
   render() {
     return html`
-      <weather-section pink padding liftedHeading="Sääennuste.fi">
+      <weather-section padding liftedHeading="Sääennuste.fi">
         <div class="grid">
           <div class="text">
             <svg-icon

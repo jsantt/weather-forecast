@@ -97,8 +97,22 @@ class SunriseSunset extends LitElement {
       }
 
       .uv-value {
-        font-size: var(--font-size-xxl);
+        font-size: var(--font-size-xl);
         font-weight: var(--font-weight-bold);
+        justify-self: center;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-s);
+        padding: 0 var(--space-s);
+      }
+
+      .uv-indicator {
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: currentColor;
+        margin-right: var(--space-s);
       }
 
       .times {
@@ -107,22 +121,13 @@ class SunriseSunset extends LitElement {
 
       .uv-low {
         background: var(--background-uv-low);
-        .uv-value {
-          color: var(--color-uv-low);
-        }
       }
       .uv-medium {
         background: var(--background-uv-medium);
-        .uv-value {
-          color: var(--color-uv-medium);
-        }
       }
 
       .uv-high {
         background: var(--background-uv-high);
-        .uv-value {
-          color: var(--color-uv-high);
-        }
       }
 
       .arrow-svg {
@@ -235,24 +240,28 @@ class SunriseSunset extends LitElement {
 
   render() {
     return html`
-      <weather-section liftedHeading="Aurinko" yellow>
+      <weather-section liftedHeading="Aurinko">
         <section>
-          <div
-            class="${classMap({
-              uv: true,
-              'uv-low': (this.radiation?.uvi ?? 0) < 3,
-              'uv-medium':
-                (this.radiation?.uvi ?? 0) >= 3 &&
-                (this.radiation?.uvi ?? 0) < 5,
-              'uv-high': (this.radiation?.uvi ?? 0) >= 5,
-            })}"
-          >
+          <div class="uv">
             <div class="uv-label">
               <div>UV-Indeksi</div>
               <div class="uv-place">${this.radiation?.place}</div>
             </div>
 
-            <div class="uv-value">${this.radiation?.uvi}</div>
+            <div class="uv-value">
+              <span
+                class="${classMap({
+                  'uv-indicator': true,
+                  'uv-low': (this.radiation?.uvi ?? 0) < 3,
+                  'uv-medium':
+                    (this.radiation?.uvi ?? 0) >= 3 &&
+                    (this.radiation?.uvi ?? 0) < 5,
+                  'uv-high': (this.radiation?.uvi ?? 0) >= 5,
+                })}"
+                aria-hidden="true"
+              ></span>
+              ${this.radiation?.uvi}
+            </div>
             <div class="uv-explanation">
               ${SunriseSunset.getUvMessage(this.radiation?.uvi)}
             </div>

@@ -38,7 +38,10 @@ class SymbolList extends LitElement {
   }
 
   render() {
-    return html`<weather-section padding liftedHeading="Symbolien selitykset">
+    return html`<weather-section
+      padding
+      liftedHeading="Symbolien selitykset"
+    >
       <section>
         ${weatherSymbols.map((symbol) => {
           return html`<div>

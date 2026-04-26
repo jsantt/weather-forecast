@@ -244,7 +244,6 @@ class WeatherApp extends LitElement {
 
         <weather-section
           transparent
-          blue
           class="grid-item grid-map"
           .padding=${false}
         >
