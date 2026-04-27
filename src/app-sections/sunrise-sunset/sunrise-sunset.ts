@@ -1,3 +1,4 @@
+import { Not } from './../../../node_modules/expect-type/dist/utils.d';
 import { css, html, LitElement } from 'lit';
 import { SunCalc } from './suncalc-es6-fork.js';
 import { LocationCoordinates } from '../forecast-header/station-map.js';
@@ -75,35 +76,40 @@ class SunriseSunset extends LitElement {
       }
 
       .uv {
-        padding: var(--margin);
         display: grid;
-        align-items: center;
-        text-align: center;
-        gap: var(--space-l);
+        align-content: start;
+
+        gap: var(--space-s);
+        padding: var(--margin);
       }
 
-      @container (max-width: 27rem) {
+      .uv-explanation {
+        font-size: var(--font-size-xs);
+      }
+
+      @container (max-width: 24rem) {
         section {
           grid-template-columns: 1fr;
         }
 
         .uv {
-          padding: var(--margin) 3rem;
+          padding: var(--margin);
         }
       }
 
-      .uv-label {
-        font-size: var(--font-size-s);
-      }
-
-      .uv-value {
+      .value {
         font-size: var(--font-size-xl);
         font-weight: var(--font-weight-bold);
-        justify-self: center;
+
         display: inline-flex;
         align-items: center;
         gap: var(--space-s);
+
         padding: 0 var(--space-s);
+      }
+
+      .value:not(:last-child) {
+        margin-bottom: var(--space-l);
       }
 
       .uv-indicator {
@@ -122,17 +128,13 @@ class SunriseSunset extends LitElement {
       .uv-low {
         background: var(--background-uv-low);
       }
+
       .uv-medium {
         background: var(--background-uv-medium);
       }
 
       .uv-high {
         background: var(--background-uv-high);
-      }
-
-      .arrow-svg {
-        fill: var(--color-dark-and-light);
-        height: 36px;
       }
 
       .sun {
@@ -195,7 +197,8 @@ class SunriseSunset extends LitElement {
       }
 
       .label {
-        font-size: var(--font-size-s);
+        font-size: var(--font-size-xs);
+        text-transform: uppercase;
       }
 
       .sunrise-value {
@@ -206,7 +209,6 @@ class SunriseSunset extends LitElement {
         grid-area: sunset-value;
       }
 
-      .value,
       .value {
         font-size: var(--font-size-xl);
         font-weight: var(--font-weight-bold);
@@ -243,12 +245,11 @@ class SunriseSunset extends LitElement {
       <weather-section liftedHeading="Aurinko">
         <section>
           <div class="uv">
-            <div class="uv-label">
+            <div class="label uv-label">
               <div>UV-Indeksi</div>
-              <div class="uv-place">${this.radiation?.place}</div>
             </div>
 
-            <div class="uv-value">
+            <div class="value">
               <span
                 class="${classMap({
                   'uv-indicator': true,
@@ -263,6 +264,7 @@ class SunriseSunset extends LitElement {
               ${this.radiation?.uvi}
             </div>
             <div class="uv-explanation">
+              <div class="uv-place">${this.radiation?.place}</div>
               ${SunriseSunset.getUvMessage(this.radiation?.uvi)}
             </div>
           </div>
