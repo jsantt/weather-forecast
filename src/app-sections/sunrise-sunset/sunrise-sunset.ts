@@ -1,4 +1,3 @@
-import { Not } from './../../../node_modules/expect-type/dist/utils.d';
 import { css, html, LitElement } from 'lit';
 import { SunCalc } from './suncalc-es6-fork.js';
 import { LocationCoordinates } from '../forecast-header/station-map.js';
@@ -87,7 +86,7 @@ class SunriseSunset extends LitElement {
         font-size: var(--font-size-xs);
       }
 
-      @container (max-width: 24rem) {
+      @container (max-width: 27rem) {
         section {
           grid-template-columns: 1fr;
         }
@@ -227,7 +226,10 @@ class SunriseSunset extends LitElement {
 
       .show-more,
       .show-less {
+        display: block;
         font-size: var(--font-size-xs);
+
+        margin-top: var(--space-l);
       }
       .show-less {
         display: block;
