@@ -22,38 +22,49 @@ class BottomSheet extends LitElement {
   static get styles() {
     return css`
       :host {
-        display: block;
-        background: linear-gradient(
-          135deg,
-          rgba(0, 0, 0, 0.05) 0%,
-          rgba(0, 0, 0, 0.02) 100%
-        );
-
-        background: var(--background-topmost);
-        border-radius: 1.8rem;
-        box-shadow: var(--box-shadow);
-
-        padding: 0.25rem;
+        max-width: 26rem;
+        margin-left: auto;
+        margin-right: auto;
 
         position: fixed;
-        bottom: max(0.5rem, var(--safe-area-inset-bottom));
-        left: 0.5rem;
-        right: 0.5rem;
-
+        bottom: max(1rem, var(--safe-area-inset-bottom));
+        left: 1rem;
+        right: 1rem;
+        display: block;
+        padding: 0.25rem;
+        overflow: visible;
+        border-radius: 1.8rem;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(18px) saturate(180%);
+        -webkit-backdrop-filter: blur(18px) saturate(180%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 12px 30px rgba(15, 23, 42, 0.16);
         z-index: var(--z-index-floating-1);
-
         opacity: 0.98;
+      }
+
+      :host::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.28),
+          rgba(255, 255, 255, 0.06) 42%,
+          rgba(255, 255, 255, 0.12)
+        );
+        pointer-events: none;
       }
 
       @media only screen and (min-width: 800px) {
         :host {
-          max-width: 40rem;
-          margin-left: auto;
-          margin-right: auto;
         }
       }
 
       nav {
+        position: relative;
+        z-index: 1;
         display: grid;
         grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
         grid-template-rows: auto;
@@ -135,7 +146,8 @@ class BottomSheet extends LitElement {
 
         height: 20px;
         width: 20px;
-        padding: var(--space-s) var(--space-s) 0 var(--space-s);
+        padding: 0.1rem var(--space-s) 0 var(--space-s);
+        margin-bottom: -0.1rem;
       }
 
       .position-anchor {
@@ -290,7 +302,7 @@ class BottomSheet extends LitElement {
                   d="M320 32C337.7 32 352 46.3 352 64L352 66C478.3 81.7 576 189.5 576 320C576 323.8 575.9 327.5 575.8 331.3C575.5 338.2 570.8 344.1 564.1 346C557.4 347.9 550.3 345.3 546.5 339.5C532.1 318.1 507.7 304 480 304C450.7 304 425.1 319.7 411.1 343.3C408.4 347.9 403.5 350.9 398.1 351.1C392.7 351.3 387.6 348.9 384.4 344.6C369.8 324.8 346.4 312 319.9 312C293.4 312 270 324.8 255.4 344.6C252.2 348.9 247.1 351.4 241.7 351.1C236.3 350.8 231.5 347.9 228.7 343.3C214.7 319.7 189.1 304 159.8 304C132.1 304 107.7 318.1 93.3 339.5C89.4 345.2 82.3 347.9 75.7 346C69.1 344.1 64.5 338.2 64.2 331.3C64.1 327.5 64 323.8 64 320C64 189.5 161.7 81.7 288 66L288 64C288 46.3 302.3 32 320 32zM352 392L352 494.6C352 539.6 315.5 576 270.6 576C239.8 576 211.6 558.6 197.8 531L195.5 526.3C187.6 510.5 194 491.3 209.8 483.4C225.6 475.5 244.8 481.9 252.7 497.7L255 502.4C258 508.3 264 512 270.6 512C280.2 512 288 504.2 288 494.6L288 392C288 374.3 302.3 360 320 360C337.7 360 352 374.3 352 392z"
                 />
               </svg>
-              <div class="button-text">sadetutka</div>
+              <div class="button-text">tutka</div>
             </button>`
           : html`
               <button @click="${this._showInstallAd}">

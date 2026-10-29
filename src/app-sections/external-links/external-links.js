@@ -42,6 +42,7 @@ class ExternalLinks extends LitElement {
 
       a:link {
         color: var(--color-dark-and-light);
+        text-decoration: none;
       }
 
       a span {
