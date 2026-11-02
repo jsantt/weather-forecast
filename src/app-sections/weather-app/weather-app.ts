@@ -186,10 +186,6 @@ class WeatherApp extends LitElement {
           grid-area: copy;
         }
       }
-
-      liquid-container {
-        position: fixed;
-        z-index: 1000; 
     `;
   }
 
@@ -245,8 +241,6 @@ class WeatherApp extends LitElement {
             this.locationChanged(ev)}
         >
         </location-selector>
-
-        <liquid-container> te </liquid-container>
 
         <weather-section
           transparent

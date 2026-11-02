@@ -1,8 +1,11 @@
 import { css, html, LitElement } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 
 @customElement('liquid-container')
 export class LiquidContainer extends LitElement {
+  @property({ type: Boolean, reflect: true })
+  round = false;
+
   static styles = css`
     :host {
       display: block;
@@ -17,10 +20,28 @@ export class LiquidContainer extends LitElement {
         0 12px 30px rgba(15, 23, 42, 0.2);
     }
 
+    :host([round]) {
+      display: inline-block;
+      box-sizing: border-box;
+      width: max-content;
+      min-width: 2.5rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+    }
+
     .surface {
       position: relative;
       border-radius: inherit;
-      padding: 0.25rem;
+      padding: 0.2rem;
+    }
+
+    :host([round]) .surface {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
     }
 
     .glass {
@@ -35,6 +56,12 @@ export class LiquidContainer extends LitElement {
     .content {
       position: relative;
       z-index: 1;
+    }
+
+    :host([round]) .content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     @supports (

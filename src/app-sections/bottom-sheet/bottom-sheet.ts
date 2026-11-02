@@ -36,11 +36,6 @@ class BottomSheet extends LitElement {
         z-index: var(--z-index-floating-1);
       }
 
-      @media only screen and (min-width: 800px) {
-        :host {
-        }
-      }
-
       nav {
         position: relative;
         z-index: 1;
