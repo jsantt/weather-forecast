@@ -1,6 +1,7 @@
 import { css, html, LitElement } from 'lit';
 
 import '../../common-components/svg-icon.js';
+import '../../common-components/liquid-container';
 
 class InstallButton extends LitElement {
   static get is() {
@@ -11,14 +12,21 @@ class InstallButton extends LitElement {
     return css`
       :host {
         display: block;
-        text-align: center;
+        width: 100%;
+        margin: 0 auto var(--space-m);
+      }
+
+      liquid-container {
+        display: block;
+        width: min(100%, 12rem);
+        margin-inline: auto;
       }
 
       button {
-        border: 2px solid var(--color-blue);
-        border-radius: 3rem;
-
-        color: var(--color-dark);
+        border: 0;
+        border-radius: inherit;
+        background: transparent;
+        color: var(--color-dark-and-light);
 
         font-family: inherit;
         font-optical-sizing: inherit;
@@ -29,28 +37,27 @@ class InstallButton extends LitElement {
         font-weight: var(--font-weight-bold);
 
         margin: 0;
-        max-width: 12rem;
         padding: var(--space-m) var(--space-l);
 
         text-align: center;
         width: 100%;
-      }
-
-      button:focus {
-        outline: none;
+        cursor: pointer;
       }
 
       button:focus-visible {
-        outline: 2px solid var(--color-orange);
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
       }
     `;
   }
 
   render() {
     return html`
-      <button @click="${() => this._dispatchEvent('clicked')}">
-        <slot></slot>
-      </button>
+      <liquid-container>
+        <button type="button" @click="${() => this._dispatchEvent('clicked')}">
+          <slot></slot>
+        </button>
+      </liquid-container>
     `;
   }
 

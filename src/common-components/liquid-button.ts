@@ -1,16 +1,13 @@
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
 @customElement('liquid-button')
 export class LiquidButton extends LitElement {
-  @property({ type: String })
-  label = '';
-
   @property({ type: Boolean, reflect: true })
   active = false;
 
-  @property({ type: Boolean, reflect: true })
-  locating = false;
+  @property({ type: String, attribute: 'aria-label' })
+  ariaLabel = '';
 
   static styles = css`
     :host {
@@ -27,7 +24,7 @@ export class LiquidButton extends LitElement {
       align-items: center;
       justify-content: flex-end;
       margin: 0;
-      padding: var(--space-s);
+
       border: 0;
       border-radius: 1.25rem;
       background: transparent;
@@ -61,26 +58,23 @@ export class LiquidButton extends LitElement {
       line-height: normal;
     }
 
-    ::slotted(.locate-icon) {
-      position: absolute;
-      bottom: 0.3rem;
-      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
-      transition: all var(--transition-time) var(--transition-cubic-bezier);
+    :host(:not([has-label])) .label {
+      display: none;
     }
 
-    button:active ::slotted(.locate-icon) {
-      filter: none;
+    ::slotted([slot='icon']) {
+      position: var(--liquid-button-icon-position, static);
+      inset-block-start: var(--liquid-button-icon-top, auto);
+      inset-block-end: var(--liquid-button-icon-bottom, auto);
+      filter: var(--liquid-button-icon-filter, none);
+      transform: var(--liquid-button-icon-transform, none);
+      transition: var(--liquid-button-icon-transition, none);
     }
 
     ::slotted([slot='badge']) {
       position: absolute;
       top: 0;
       right: -0.35rem;
-    }
-
-    :host([locating]) ::slotted(.locate-icon) {
-      top: -100px;
-      transform: scale(2);
     }
 
     @media only screen and (min-width: 400px) {
@@ -92,13 +86,31 @@ export class LiquidButton extends LitElement {
 
   render() {
     return html`
-      <button type="button" aria-label=${this.label}>
+      <button type="button" aria-label=${this.ariaLabel || nothing}>
         <span class="icon">
           <slot name="icon"></slot>
           <slot name="badge"></slot>
         </span>
-        <span class="label">${this.label}</span>
+        <span class="label"
+          ><slot @slotchange=${this._updateLabelVisibility}></slot
+        ></span>
       </button>
     `;
+  }
+
+  private _updateLabelVisibility(event: Event): void {
+    const slot = event.currentTarget;
+    if (!(slot instanceof HTMLSlotElement)) {
+      return;
+    }
+
+    const hasLabel = slot
+      .assignedNodes()
+      .some(
+        (node) =>
+          node.nodeType === Node.ELEMENT_NODE ||
+          Boolean(node.textContent?.trim())
+      );
+    this.toggleAttribute('has-label', hasLabel);
   }
 }
