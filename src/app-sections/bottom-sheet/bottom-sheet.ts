@@ -13,6 +13,7 @@ import {
 import './bottom-notification';
 import '../../common-components/svg-icon';
 import '../../common-components/liquid-container';
+import '../../common-components/liquid-button';
 import { property } from 'lit/decorators.js';
 
 class BottomSheet extends LitElement {
@@ -48,71 +49,6 @@ class BottomSheet extends LitElement {
         margin: 0 auto;
       }
 
-      button {
-        background: none;
-        border: none;
-        color: var(--color-dark-and-light);
-
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: flex-end;
-
-        font-family: inherit;
-        font-optical-sizing: inherit;
-        font-weight: inherit;
-        font-style: inherit;
-        font-variation-settings: inherit;
-
-        fill: var(--color-dark-and-light);
-
-        font-size: var(--font-size-s);
-
-        height: 100%;
-
-        text-align: center;
-        margin: 0 auto;
-
-        padding: var(--space-s) var(--space-s) var(--space-s) var(--space-s);
-
-        /* prevent double tab zooming on bottom bar component*/
-        touch-action: manipulation;
-
-        width: 100%;
-      }
-
-      button:hover {
-        cursor: pointer;
-      }
-
-      button:focus {
-        outline: none;
-      }
-
-      button:active .locate-icon {
-        filter: none;
-      }
-
-      :host([showFeelsLike]) .feelsLike,
-      :host([showWind]) .wind,
-      :host([darkmode]) .darkmode {
-        background: var(--background-toggle);
-        border-radius: 1.8rem;
-      }
-
-      .locate-icon {
-        position: absolute;
-        bottom: 1.3rem;
-
-        filter: drop-shadow(0px 3px 4px rgba(0, 0, 0, 0.3));
-        transition: all var(--transition-time) var(--transition-cubic-bezier);
-      }
-
-      :host([_locating]) .locate-icon {
-        top: -100px;
-        transform: scale(2);
-      }
-
       .small-icon {
         fill: var(--color-dark-and-light);
 
@@ -122,12 +58,6 @@ class BottomSheet extends LitElement {
         width: 20px;
         padding: 0.1rem var(--space-s) 0 var(--space-s);
         margin-bottom: -0.1rem;
-      }
-
-      .position-anchor {
-        position: relative;
-        display: flex;
-        justify-content: center;
       }
 
       .notification {
@@ -173,9 +103,6 @@ class BottomSheet extends LitElement {
       }
 
       @media only screen and (min-width: 400px) {
-        button {
-          padding-bottom: 0;
-        }
         ol {
           margin-top: var(--space-m);
           margin-bottom: var(--space-m);
@@ -271,64 +198,74 @@ class BottomSheet extends LitElement {
         <liquid-container>
           <nav>
             ${this._installButtonVisible === false
-              ? html`<button @click="${BottomSheet._radar}">
-                <svg class="small-icon" viewBox="0 0 640 640" id="radar">
-                  <path
-                    d="M320 32C337.7 32 352 46.3 352 64L352 66C478.3 81.7 576 189.5 576 320C576 323.8 575.9 327.5 575.8 331.3C575.5 338.2 570.8 344.1 564.1 346C557.4 347.9 550.3 345.3 546.5 339.5C532.1 318.1 507.7 304 480 304C450.7 304 425.1 319.7 411.1 343.3C408.4 347.9 403.5 350.9 398.1 351.1C392.7 351.3 387.6 348.9 384.4 344.6C369.8 324.8 346.4 312 319.9 312C293.4 312 270 324.8 255.4 344.6C252.2 348.9 247.1 351.4 241.7 351.1C236.3 350.8 231.5 347.9 228.7 343.3C214.7 319.7 189.1 304 159.8 304C132.1 304 107.7 318.1 93.3 339.5C89.4 345.2 82.3 347.9 75.7 346C69.1 344.1 64.5 338.2 64.2 331.3C64.1 327.5 64 323.8 64 320C64 189.5 161.7 81.7 288 66L288 64C288 46.3 302.3 32 320 32zM352 392L352 494.6C352 539.6 315.5 576 270.6 576C239.8 576 211.6 558.6 197.8 531L195.5 526.3C187.6 510.5 194 491.3 209.8 483.4C225.6 475.5 244.8 481.9 252.7 497.7L255 502.4C258 508.3 264 512 270.6 512C280.2 512 288 504.2 288 494.6L288 392C288 374.3 302.3 360 320 360C337.7 360 352 374.3 352 392z"
-                  />
-                </svg>
-                <div class="button-text">tutka</div>
-              </button>`
-            : html`
-                <button @click="${this._showInstallAd}">
-                  <div class="position-anchor">
-                    <svg-icon
-                      class="small-icon"
-                      path="assets/image/icons.svg#add"
-                    ></svg-icon>
-                    ${this._installBadgeVisible === true
-                      ? html` <div class="notification">1</div>`
-                      : ''}
-                  </div>
+              ? html`<liquid-button label="tutka" @click="${BottomSheet._radar}">
+                  <svg slot="icon" class="small-icon" viewBox="0 0 640 640">
+                    <path
+                      d="M320 32C337.7 32 352 46.3 352 64L352 66C478.3 81.7 576 189.5 576 320C576 323.8 575.9 327.5 575.8 331.3C575.5 338.2 570.8 344.1 564.1 346C557.4 347.9 550.3 345.3 546.5 339.5C532.1 318.1 507.7 304 480 304C450.7 304 425.1 319.7 411.1 343.3C408.4 347.9 403.5 350.9 398.1 351.1C392.7 351.3 387.6 348.9 384.4 344.6C369.8 324.8 346.4 312 319.9 312C293.4 312 270 324.8 255.4 344.6C252.2 348.9 247.1 351.4 241.7 351.1C236.3 350.8 231.5 347.9 228.7 343.3C214.7 319.7 189.1 304 159.8 304C132.1 304 107.7 318.1 93.3 339.5C89.4 345.2 82.3 347.9 75.7 346C69.1 344.1 64.5 338.2 64.2 331.3C64.1 327.5 64 323.8 64 320C64 189.5 161.7 81.7 288 66L288 64C288 46.3 302.3 32 320 32zM352 392L352 494.6C352 539.6 315.5 576 270.6 576C239.8 576 211.6 558.6 197.8 531L195.5 526.3C187.6 510.5 194 491.3 209.8 483.4C225.6 475.5 244.8 481.9 252.7 497.7L255 502.4C258 508.3 264 512 270.6 512C280.2 512 288 504.2 288 494.6L288 392C288 374.3 302.3 360 320 360C337.7 360 352 374.3 352 392z"
+                    />
+                  </svg>
+                </liquid-button>`
+              : html`<liquid-button label="Sovellus" @click="${this._showInstallAd}">
+                  <svg-icon
+                    slot="icon"
+                    class="small-icon"
+                    path="assets/image/icons.svg#add"
+                  ></svg-icon>
+                  ${this._installBadgeVisible === true
+                    ? html`<span slot="badge" class="notification">1</span>`
+                    : ''}
+                </liquid-button>`}
 
-                  <div class="button-text">Sovellus</div>
-                </button>
-              `}
-
-          <button @click="${this._toggleDarkMode}" class="darkmode">
-            <svg-icon
-              class="small-icon darkmode-icon"
-              path="assets/image/icons.svg#darkmode"
-            ></svg-icon>
-
-            <div class="button-text">tumma</div>
-          </button>
-
-          <button @click="${this._geolocate}">
-            <div class="position-anchor">
+            <liquid-button
+              label="tumma"
+              class="darkmode"
+              ?active=${this.darkMode}
+              @click="${this._toggleDarkMode}"
+            >
               <svg-icon
+                slot="icon"
+                class="small-icon darkmode-icon"
+                path="assets/image/icons.svg#darkmode"
+              ></svg-icon>
+            </liquid-button>
+
+            <liquid-button
+              label="paikanna"
+              ?locating=${this._locating}
+              @click="${this._geolocate}"
+            >
+              <svg-icon
+                slot="icon"
                 class="locate-icon"
                 path="assets/image/icons.svg#locate"
               ></svg-icon>
-              <div class="button-text">paikanna</div>
-            </div>
-          </button>
+            </liquid-button>
 
-          <button @click="${this._toggleFeelsLike}" class="feelsLike">
-            <svg-icon
-              class="small-icon feelsLike-icon"
-              path="assets/image/icons.svg#feelsLike"
-            ></svg-icon>
-            <div class="button-text">tuntuu</div>
-          </button>
+            <liquid-button
+              label="tuntuu"
+              class="feelsLike"
+              ?active=${this.showFeelsLike}
+              @click="${this._toggleFeelsLike}"
+            >
+              <svg-icon
+                slot="icon"
+                class="small-icon feelsLike-icon"
+                path="assets/image/icons.svg#feelsLike"
+              ></svg-icon>
+            </liquid-button>
 
-          <button @click="${this._toggleWind}" class="wind">
-            <svg-icon
-              class="small-icon wind-icon"
-              path="assets/image/icons.svg#wind"
-            ></svg-icon>
-            <div class="button-text">tuuli</div>
-          </button>
+            <liquid-button
+              label="tuuli"
+              class="wind"
+              ?active=${this.showWind}
+              @click="${this._toggleWind}"
+            >
+              <svg-icon
+                slot="icon"
+                class="small-icon wind-icon"
+                path="assets/image/icons.svg#wind"
+              ></svg-icon>
+            </liquid-button>
         </nav>
       </liquid-container>
     `;
