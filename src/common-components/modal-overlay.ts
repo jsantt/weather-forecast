@@ -1,5 +1,6 @@
 import { css, html, LitElement, PropertyValues } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
+import './liquid-container';
 
 @customElement('modal-overlay')
 export class ModalOverlay extends LitElement {
@@ -14,12 +15,16 @@ export class ModalOverlay extends LitElement {
 
   static styles = css`
     dialog {
-      background: var(--modal-overlay-background, var(--background-topmost));
+      max-width: calc(100vw - 2rem);
+      padding: 0;
+      background: transparent;
       border: none;
-      border-radius: 1.5rem;
-
       margin-top: var(--space-l);
       z-index: var(--z-index-floating-2);
+    }
+
+    liquid-container {
+      max-width: 100%;
     }
 
     dialog::backdrop {
@@ -42,7 +47,9 @@ export class ModalOverlay extends LitElement {
     return html`
       ${this.open
         ? html`<dialog class="overlay" @close="${this.handleClose}">
-            <slot></slot>
+            <liquid-container solid>
+              <slot></slot>
+            </liquid-container>
           </dialog>`
         : this.preserveContent
         ? html` <slot></slot> `

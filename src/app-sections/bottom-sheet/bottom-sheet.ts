@@ -165,7 +165,7 @@ class BottomSheet extends LitElement {
   _notification?: string;
 
   private _forceShowIos = false;
-  private _forceShowOthers = true;
+  private _forceShowOthers = false;
 
   render() {
     return html`
@@ -195,11 +195,16 @@ class BottomSheet extends LitElement {
                 : ''}
               ${this._ios
                 ? html` <ol>
-                    <li>Valitse <span class="dots">...</span></li>
+                    <li>
+                      Valitse osoitepalkin vasemmalta puolelta
+                      <svg-icon
+                        path="assets/image/icons.svg#iosMenu"
+                        small
+                      ></svg-icon>
+                    </li>
                     <li>
                       Napauta "jaa" -ikonia
                       <svg-icon
-                        class="home-icon"
                         path="assets/image/icons.svg#iosShare"
                         medium
                       ></svg-icon>
