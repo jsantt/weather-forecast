@@ -1,5 +1,6 @@
 import { css, html, LitElement, svg } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
+import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
 import '../../common-components/error-notification.js';
 import '../../common-components/wind-icon.ts';
@@ -42,25 +43,43 @@ class StationMap extends LitElement {
   @state()
   hundredIfNight: number = 0;
 
+  @state()
+  private mapMarkup?: string;
+
   static get styles() {
     return css`
       :host {
         display: block;
+        position: relative;
       }
 
       .heading {
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        right: 0;
+        left: 0;
+
         font-size: var(--font-size-m);
         text-wrap: pretty;
         font-weight: 400;
-        color: var(--color-gray-500);
+
         text-align: center;
         margin: 0;
         padding: var(--space-xl) var(--space-l) 0 var(--space-l);
+        pointer-events: none;
+      }
+
+      svg {
+        display: block;
+        border-radius: var(--border-radius);
+
+        width: 100%;
       }
 
       .heading-forecast {
         font-size: var(--font-size-xs);
-        color: var(--color-gray-500);
+        color: var(--color-dark-and-light);
       }
 
       .temperature {
@@ -81,14 +100,14 @@ class StationMap extends LitElement {
         stroke: red;
   
       */
+
       text {
-        font-synthesis: style;
-        fill: var(--color-light);
+        fill: var(--color-dark-and-light);
+        font-weight: 600;
       }
 
       text.selected-station {
-        fill: var(--color-gray-800);
-        font-weight: 600;
+        font-synthesis: style;
       }
 
       circle.selected-station {
@@ -136,20 +155,31 @@ class StationMap extends LitElement {
       </error-notification>`;
     }
 
-    return svg`
-      <h3 class="heading">${
-        this.observationData?.at(this.selectedIndex)?.wawaCode !== undefined
+    const mapCenter = this.location;
+    const mapCenterY = -mapCenter.lat;
+    const mapWidthKm = 1.8 * Math.cos((mapCenter.lat * Math.PI) / 180) * 111.32;
+    const backgroundZoom = mapWidthKm / 40;
+
+    return html`
+      <h3 class="heading">
+        ${this.observationData?.at(this.selectedIndex)?.wawaCode !== undefined
           ? getWeatherObservation(
               this.observationData?.at(this.selectedIndex)?.wawaCode,
               this.observationData?.at(this.selectedIndex)?.cloudiness
             )
-          : ''
-      }</h3>
-      <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${StationMap._viewBox(
-        this.location
-      )}">
-        <!-- paint in "z-index" order, because
-              svg does not have z-index --> 
+          : ''}
+      </h3>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        xmlns:xlink="http://www.w3.org/1999/xlink"
+        viewBox="${StationMap._viewBox(mapCenter)}"
+      >
+        <g
+          transform="translate(${mapCenter.lon} ${mapCenterY}) scale(${backgroundZoom}) translate(${-mapCenter.lon} ${-mapCenterY})"
+          pointer-events="none"
+        >
+          ${unsafeSVG(this.mapMarkup ?? '')}
+        </g>
 
         ${this.observationData?.map((observation: Station, index) => {
           if (
@@ -234,23 +264,61 @@ class StationMap extends LitElement {
     `;
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    void this._loadMap();
+  }
+
+  private async _loadMap() {
+    if (this.mapMarkup !== undefined) {
+      return;
+    }
+
+    try {
+      const response = await fetch('/assets/map/northern-europe.svg');
+      if (!response.ok) {
+        console.error(
+          `Failed to load the map SVG: ${response.status} ${response.statusText}`
+        );
+        return;
+      }
+
+      const mapDocument = new DOMParser().parseFromString(
+        await response.text(),
+        'image/svg+xml'
+      );
+      const mapRoot = mapDocument.documentElement;
+      if (
+        mapRoot.localName !== 'svg' ||
+        mapDocument.querySelector('parsererror')
+      ) {
+        console.error('Failed to parse assets/map/northern-europe.svg');
+        return;
+      }
+
+      const serializer = new XMLSerializer();
+      this.mapMarkup = Array.from(mapRoot.children)
+        .filter((element) => element.localName !== 'style')
+        .map((element) => serializer.serializeToString(element))
+        .join('');
+    } catch (error) {
+      console.error('Failed to load assets/map/northern-europe.svg', error);
+    }
+  }
+
   /**
    * Negative latitude (y) to flip coordinates
-   * @param { Object } location
-   * @param { Number } location.lat
-   * @param { Number } location.lon
-   *
    */
   static _viewBox(location?: { lon: number; lat: number }) {
-    const width = 1.8;
-    const height = 2;
+    const width = 2.2;
+    const height = 3.3;
 
     if (location === undefined) {
       return '23.749041100000003 -61.4063682 1.8 2';
     }
 
     return `${location.lon - width / 2} -${
-      location.lat + height / 2 + 0.13
+      location.lat + height / 2
     } ${width} ${height}`;
   }
 
@@ -259,7 +327,7 @@ class StationMap extends LitElement {
     this._dispatch('station-map.selected', index);
   }
 
-  _dispatch(eventName, message) {
+  _dispatch(eventName: string, message: any) {
     const event = new CustomEvent(eventName, {
       detail: message,
       bubbles: true,

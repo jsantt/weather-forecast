@@ -46,21 +46,14 @@ class WindIcon extends LitElement {
         width: 40px;
       }
 
-      .windGustSpeed {
-        fill: var(--color-dark-and-light);
-      }
-
       .windSpeed,
       .windGustSpeed {
         font-size: 48px;
-      }
-
-      :host([whiteGust]) .windGustSpeed {
-        fill: var(--color-light);
+        fill: var(--color-dark-and-light);
       }
 
       .windIcon_arrow {
-        fill: var(--color-gray-500);
+        fill: var(--color-dark-and-light);
       }
 
       .windIcon_circle {

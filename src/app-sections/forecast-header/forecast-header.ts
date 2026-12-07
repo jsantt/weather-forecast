@@ -62,13 +62,9 @@ class ForecastHeader extends LitElement {
 
         /* anchor for h2 */
         position: relative;
+        display: grid;
 
-        background: var(--background-map);
-        background-repeat: no-repeat;
-        background-size: cover;
-        background-position: center;
-
-        padding-bottom: var(--space-xl);
+        background: #e8eeed;
       }
 
       h2 {
@@ -81,6 +77,7 @@ class ForecastHeader extends LitElement {
       }
 
       station-map {
+        grid-area: 1 / 1;
         width: 100%;
         margin: 0 auto;
       }
@@ -96,6 +93,10 @@ class ForecastHeader extends LitElement {
       }
 
       .selected {
+        grid-area: 1 / 1;
+        align-self: end;
+        z-index: 1;
+
         display: grid;
         grid-template-columns: auto 1fr 1fr;
 
@@ -106,19 +107,21 @@ class ForecastHeader extends LitElement {
           'updated  updated updated ';
 
         line-height: var(--line-height-dense);
+
+        margin-bottom: var(--space-xl);
         padding: 0 var(--margin);
       }
 
       .selected-label {
         grid-area: label;
 
-        color: var(--color-gray-500);
+        color: var(--color-dark-and-light);
         font-size: var(--font-size-xs);
         align-self: flex-end;
       }
 
       .selected-name {
-        color: var(--color-light);
+        color: var(--color-dark-and-light);
         grid-area: name;
         font-size: var(--font-size-m);
       }
@@ -135,7 +138,7 @@ class ForecastHeader extends LitElement {
       }
 
       expand-icon {
-        color: var(--color-light);
+        color: var(--color-dark-and-light);
         padding-right: 0.75rem;
 
         grid-area: expand;
@@ -149,7 +152,7 @@ class ForecastHeader extends LitElement {
       }
 
       .updated {
-        color: var(--color-gray-500);
+        color: var(--color-dark-and-light);
         grid-area: updated;
         justify-self: end;
 
@@ -179,7 +182,7 @@ class ForecastHeader extends LitElement {
                 </div>
 
                 <expand-icon
-                  ?open=${this.showDetails}
+                  ?open=${!this.showDetails}
                   class="expand-icon"
                 ></expand-icon>
               `

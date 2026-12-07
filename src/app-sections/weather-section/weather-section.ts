@@ -65,7 +65,7 @@ class WeatherSection extends LitElement {
       .lifted-heading {
         margin-bottom: 0;
         background-color: var(--background-middle);
-        color: var(--color-dark);
+        color: var(--color-dark-and-light);
 
         display: inline-block;
         padding: 0.16rem var(--space-l) var(--space-s) var(--space-l);

@@ -73,7 +73,7 @@
         }
 
         @media only screen and (min-width: 468px) {
-          --border-radius: 5px;
+          --border-radius: 20px;
           --margin: var(--space-xl);
           --margin-header: 0;
         }
@@ -199,9 +199,14 @@
         --background-wind-warning2: var(--color-red-500);
         --color--wind-warning: var(--color-light);
 
-        --background-selected-station: var(--color-gray-300);
-        --background-station: var(--color-blue-800);
-        --background-map: var(--color-blue-600);
+        --background-station: var(--color-gray-400);
+        --background-selected-station: white;
+
+        --map-sea: hsl(199, 33%, 80%);
+        --map-water: hsl(199, 33%, 80%);
+        --map-land: var(--color-gray-500);
+        --map-outline: var(--color-gray-500);
+        --map-country-border: var(--color-gray-500);
 
         --background-min: var(--color-blue-400);
         --background-max: var(--color-pink);
@@ -245,9 +250,14 @@
         --background-wind-warning2: var(--color-red-500);
         --color-wind-warning2: var(--color-light);
 
-        --background-selected-station: var(--color-gray-400);
-        --background-station: var(--background);
-        --background-map: var(--background-middle);
+        --background-selected-station: var(--color-gray-1000);
+        --background-station: var(--color-gray-900);
+
+        --map-land: var(--background-topmost);
+        --map-water: var(--background-middle);
+        --map-sea: var(--background-middle);
+        --map-outline: var(--background-middle);
+        --map-country-border: var(--background-middle);
 
         --background-uv-low: transparent;
         --background-uv-medium: transparent;
@@ -341,10 +351,19 @@
     <meta property="og:locale" content="fi_FI" />
     <meta name="robots" content="index, follow" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Sääennuste.fi - Luotettava Ilmatieteen laitoksen sääennuste" />
-    <meta name="twitter:description" content="Luotettava Ilmatieteen laitoksen sääennuste. Näe paikallinen sää nyt, huomenna ja 10 päivän ennuste helposti." />
+    <meta
+      name="twitter:title"
+      content="Sääennuste.fi - Luotettava Ilmatieteen laitoksen sääennuste"
+    />
+    <meta
+      name="twitter:description"
+      content="Luotettava Ilmatieteen laitoksen sääennuste. Näe paikallinen sää nyt, huomenna ja 10 päivän ennuste helposti."
+    />
     <meta name="theme-color" content="#323232" />
-    <meta name="twitter:image" content="https://sääennuste.fi/assets/image/weather-icon-192x192.png" />
+    <meta
+      name="twitter:image"
+      content="https://sääennuste.fi/assets/image/weather-icon-192x192.png"
+    />
     <link rel="alternate" hreflang="fi" href="https://sääennuste.fi/" />
 
     <link rel="canonical" href="https://sääennuste.fi/" />
@@ -378,9 +397,10 @@
     <div class="seo-hidden" aria-hidden="true">
       <h1>Sääennuste.fi – Ilmatieteen laitoksen sääennuste</h1>
       <p>
-        Sääennuste.fi näyttää paikallisen sääennusteen, lämpötilan, ilmanpaineen,
-        ilmankosteuden ja lumen syvyyden. Valitse kaupunki tai käytä sijaintiasi
-        nähdäksesi sää nyt, huomenna ja 10 päivän ennuste helposti.
+        Sääennuste.fi näyttää paikallisen sääennusteen, lämpötilan,
+        ilmanpaineen, ilmankosteuden ja lumen syvyyden. Valitse kaupunki tai
+        käytä sijaintiasi nähdäksesi sää nyt, huomenna ja 10 päivän ennuste
+        helposti.
       </p>
     </div>
 

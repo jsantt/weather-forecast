@@ -32,16 +32,16 @@ class StationDetails extends LitElement {
       }
 
       .unit {
-        color: var(--color-gray-500);
+        color: var(--color-dark-and-light);
         font-size: var(--font-size-xs);
       }
 
       .explanation {
-        color: var(--color-gray-500);
+        color: var(--color-dark-and-light);
       }
 
       .value {
-        color: var(--color-light);
+        color: var(--color-dark-and-light);
       }
 
       .description {
