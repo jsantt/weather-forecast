@@ -46,6 +46,30 @@ class StationMap extends LitElement {
   @state()
   private mapMarkup?: string;
 
+  @state()
+  private mapFullViewBox?: string;
+
+  @state()
+  private mapZoomed: boolean = false;
+
+  private mapAnimationStarted = false;
+
+  private animationFrame?: number;
+
+  private animationStartCamera?: {
+    centerX: number;
+    centerY: number;
+    zoom: number;
+  };
+
+  private currentCamera?: {
+    centerX: number;
+    centerY: number;
+    zoom: number;
+  };
+
+  private mapHasAnimated = false;
+
   static get styles() {
     return css`
       :host {
@@ -71,10 +95,29 @@ class StationMap extends LitElement {
       }
 
       svg {
+        background: var(--map-water);
         display: block;
         border-radius: var(--border-radius);
 
+        aspect-ratio: 2.2 / 3.3;
         width: 100%;
+      }
+
+      .station-markers {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 300ms ease;
+      }
+
+      .station-markers.visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .station-markers {
+          transition: none;
+        }
       }
 
       .heading-forecast {
@@ -156,9 +199,20 @@ class StationMap extends LitElement {
     }
 
     const mapCenter = this.location;
-    const mapCenterY = -mapCenter.lat;
     const mapWidthKm = 1.8 * Math.cos((mapCenter.lat * Math.PI) / 180) * 111.32;
     const backgroundZoom = mapWidthKm / 40;
+    const mapViewBox = this.mapFullViewBox
+      ?.split(/\s+/)
+      .map(Number);
+    const mapTransform = this.mapZoomed
+      ? StationMap.cameraTransform(
+          mapCenter.lon,
+          -mapCenter.lat,
+          backgroundZoom,
+          mapCenter.lon,
+          -mapCenter.lat
+        )
+      : this.cameraTransform(mapCenter, mapViewBox);
 
     return html`
       <h3 class="heading">
@@ -175,21 +229,27 @@ class StationMap extends LitElement {
         viewBox="${StationMap._viewBox(mapCenter)}"
       >
         <g
-          transform="translate(${mapCenter.lon} ${mapCenterY}) scale(${backgroundZoom}) translate(${-mapCenter.lon} ${-mapCenterY})"
+          transform="${mapTransform}"
           pointer-events="none"
         >
           ${unsafeSVG(this.mapMarkup ?? '')}
         </g>
 
-        ${this.observationData?.map((observation: Station, index) => {
-          if (
-            observation.latForMap === undefined ||
-            observation.lonForMap === undefined
-          ) {
-            return svg`<g></g>`;
-          }
+        <g
+          class="${classMap({
+            'station-markers': true,
+            visible: this.mapZoomed || this.mapHasAnimated,
+          })}"
+        >
+          ${this.observationData?.map((observation: Station, index) => {
+            if (
+              observation.latForMap === undefined ||
+              observation.lonForMap === undefined
+            ) {
+              return svg`<g></g>`;
+            }
 
-          return svg`
+            return svg`
             <g>
               <circle
               class="${classMap({
@@ -259,14 +319,172 @@ class StationMap extends LitElement {
               }
           </g>
             `;
-        })}
+          })}
+        </g>
       </svg>
     `;
+  }
+
+  updated() {
+    if (
+      this.mapAnimationStarted ||
+      this.mapMarkup === undefined ||
+      this.mapFullViewBox === undefined ||
+      this.location === undefined
+    ) {
+      return;
+    }
+
+    this.mapAnimationStarted = true;
+    void this.animateMap();
+  }
+
+  willUpdate(changedProperties: Map<string, unknown>) {
+    if (
+      !changedProperties.has('location') ||
+      !this.mapAnimationStarted ||
+      this.location === undefined
+    ) {
+      return;
+    }
+
+    const previousLocation = changedProperties.get(
+      'location'
+    ) as LocationCoordinates | undefined;
+    if (
+      previousLocation === undefined ||
+      (previousLocation.lon === this.location.lon &&
+        previousLocation.lat === this.location.lat)
+    ) {
+      return;
+    }
+
+    if (this.animationFrame !== undefined) {
+      cancelAnimationFrame(this.animationFrame);
+      this.animationFrame = undefined;
+    }
+
+    this.animationStartCamera = this.currentCamera ?? {
+      centerX: previousLocation.lon,
+      centerY: -previousLocation.lat,
+      zoom: this.mapZoom(previousLocation),
+    };
+    this.mapZoomed = false;
+    this.mapAnimationStarted = false;
   }
 
   connectedCallback() {
     super.connectedCallback();
     void this._loadMap();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    if (this.animationFrame !== undefined) {
+      cancelAnimationFrame(this.animationFrame);
+      this.animationFrame = undefined;
+      if (!this.mapZoomed) {
+        this.mapAnimationStarted = false;
+      }
+    }
+  }
+
+  private async animateMap() {
+    await this.updateComplete;
+
+    const svgElement = this.renderRoot.querySelector('svg');
+    const mapLayer = svgElement?.querySelector('g') ?? null;
+    const location = this.location;
+    const fullViewBox = this.mapFullViewBox;
+    if (
+      svgElement === null ||
+      mapLayer === null ||
+      location === undefined ||
+      fullViewBox === undefined
+    ) {
+      return;
+    }
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.currentCamera = {
+        centerX: location.lon,
+        centerY: -location.lat,
+        zoom: this.mapZoom(location),
+      };
+      this.mapZoomed = true;
+      return;
+    }
+
+    const mapViewBox = fullViewBox.split(/\s+/).map(Number);
+    if (mapViewBox.length !== 4 || !mapViewBox.every(Number.isFinite)) {
+      console.error('Invalid viewBox in assets/map/northern-europe.svg');
+      this.mapZoomed = true;
+      return;
+    }
+
+    const duration = 1600;
+    const startedAt = performance.now();
+    const targetX = location.lon;
+    const targetY = -location.lat;
+    const targetZoom = this.mapZoom(location);
+    const [, , mapWidth, mapHeight] = mapViewBox;
+    const [viewX, viewY, viewWidth, viewHeight] = StationMap._viewBox(location)
+      .split(/\s+/)
+      .map(Number);
+    const [mapLeft, mapTop] = mapViewBox;
+    const initialCamera =
+      this.animationStartCamera ??
+      this.currentCamera ?? {
+        centerX: mapLeft + mapWidth / 2,
+        centerY: mapTop + mapHeight / 2,
+        zoom: Math.min(viewWidth / mapWidth, viewHeight / mapHeight),
+      };
+    const initialX = initialCamera.centerX;
+    const initialY = initialCamera.centerY;
+    const initialZoom = initialCamera.zoom;
+    this.currentCamera = initialCamera;
+    const viewCenterX = viewX + viewWidth / 2;
+    const viewCenterY = viewY + viewHeight / 2;
+
+    const animateFrame = (now: number) => {
+      const progress = Math.min((now - startedAt) / duration, 1);
+      const easedProgress =
+        progress * progress * progress * (progress * (progress * 6 - 15) + 10);
+      const panProgress = 1 - Math.pow(1 - progress, 3);
+
+      const zoom =
+        initialZoom * Math.pow(targetZoom / initialZoom, easedProgress);
+      const centerX = initialX + (targetX - initialX) * panProgress;
+      const centerY = initialY + (targetY - initialY) * panProgress;
+      this.currentCamera = { centerX, centerY, zoom };
+      mapLayer.setAttribute(
+        'transform',
+        StationMap.cameraTransform(
+          viewCenterX,
+          viewCenterY,
+          zoom,
+          centerX,
+          centerY
+        )
+      );
+
+      if (progress === 1) {
+        this.animationFrame = undefined;
+        this.animationStartCamera = undefined;
+        this.currentCamera = {
+          centerX: targetX,
+          centerY: targetY,
+          zoom: targetZoom,
+        };
+        this.mapHasAnimated = true;
+        this.mapZoomed = true;
+        return;
+      }
+
+      this.animationFrame = requestAnimationFrame(animateFrame);
+    };
+
+    this.animationFrame = requestAnimationFrame(animateFrame);
   }
 
   private async _loadMap() {
@@ -280,6 +498,7 @@ class StationMap extends LitElement {
         console.error(
           `Failed to load the map SVG: ${response.status} ${response.statusText}`
         );
+        this.mapZoomed = true;
         return;
       }
 
@@ -293,22 +512,95 @@ class StationMap extends LitElement {
         mapDocument.querySelector('parsererror')
       ) {
         console.error('Failed to parse assets/map/northern-europe.svg');
+        this.mapZoomed = true;
+        return;
+      }
+
+      const fullViewBox = mapRoot.getAttribute('viewBox');
+      if (fullViewBox === null) {
+        console.error('Missing viewBox in assets/map/northern-europe.svg');
+        this.mapZoomed = true;
         return;
       }
 
       const serializer = new XMLSerializer();
+      this.mapFullViewBox = fullViewBox;
       this.mapMarkup = Array.from(mapRoot.children)
         .filter((element) => element.localName !== 'style')
         .map((element) => serializer.serializeToString(element))
         .join('');
     } catch (error) {
       console.error('Failed to load assets/map/northern-europe.svg', error);
+      this.mapZoomed = true;
     }
   }
 
   /**
-   * Negative latitude (y) to flip coordinates
+   * Create a uniform camera transform while keeping the SVG viewBox fixed.
    */
+  private static cameraTransform(
+    viewCenterX: number,
+    viewCenterY: number,
+    zoom: number,
+    mapCenterX: number,
+    mapCenterY: number
+  ) {
+    return `translate(${viewCenterX} ${viewCenterY}) scale(${zoom}) translate(${-mapCenterX} ${-mapCenterY})`;
+  }
+
+  private static initialCameraTransform(
+    location: LocationCoordinates,
+    mapViewBox: number[]
+  ) {
+    const [mapLeft, mapTop, mapWidth, mapHeight] = mapViewBox;
+    const [viewLeft, viewTop, viewWidth, viewHeight] = StationMap._viewBox(
+      location
+    )
+      .split(/\s+/)
+      .map(Number);
+    const zoom = Math.min(viewWidth / mapWidth, viewHeight / mapHeight);
+
+    return StationMap.cameraTransform(
+      viewLeft + viewWidth / 2,
+      viewTop + viewHeight / 2,
+      zoom,
+      mapLeft + mapWidth / 2,
+      mapTop + mapHeight / 2
+    );
+  }
+
+  private cameraTransform(
+    location: LocationCoordinates,
+    mapViewBox?: number[]
+  ) {
+    const camera = this.animationStartCamera ?? this.currentCamera;
+    if (camera !== undefined) {
+      return StationMap.cameraTransform(
+        location.lon,
+        -location.lat,
+        camera.zoom,
+        camera.centerX,
+        camera.centerY
+      );
+    }
+
+    if (
+      mapViewBox === undefined ||
+      mapViewBox.length !== 4 ||
+      !mapViewBox.every(Number.isFinite)
+    ) {
+      return '';
+    }
+
+    return StationMap.initialCameraTransform(location, mapViewBox);
+  }
+
+  private mapZoom(location: LocationCoordinates) {
+    return (
+      (1.8 * Math.cos((location.lat * Math.PI) / 180) * 111.32) / 40
+    );
+  }
+
   static _viewBox(location?: { lon: number; lat: number }) {
     const width = 2.2;
     const height = 3.3;
