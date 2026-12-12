@@ -244,7 +244,7 @@ class SunriseSunset extends LitElement {
 
   render() {
     return html`
-      <weather-section liftedHeading="Aurinko">
+      <weather-section>
         <section>
           <div class="uv">
             <div class="label uv-label">

@@ -135,7 +135,7 @@ class WeatherApp extends LitElement {
         .grid-container {
           grid-template-areas:
             'header header'
-            'location sun'
+            'location .'
             'map sun'
             'map links'
             'map info'
