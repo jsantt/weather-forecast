@@ -18,6 +18,12 @@ type LocationCoordinates = {
 };
 
 class StationMap extends LitElement {
+  private static readonly minimumZoom = 0.1;
+  private static readonly zoomStep = 1.25;
+  private static readonly initialZoom = 0.5;
+  private static readonly maximumZoom =
+    StationMap.initialZoom * Math.pow(StationMap.zoomStep, 3);
+
   static get is() {
     return 'station-map';
   }
@@ -42,6 +48,9 @@ class StationMap extends LitElement {
 
   @state()
   hundredIfNight: number = 0;
+
+  @state()
+  private zoomLevel = StationMap.maximumZoom;
 
   @state()
   private mapMarkup?: string;
@@ -77,6 +86,41 @@ class StationMap extends LitElement {
 
         aspect-ratio: 2.2 / 3.3;
         width: 100%;
+      }
+
+      .zoom-controls {
+        position: absolute;
+        right: var(--space-m);
+        top: var(--space-m);
+        z-index: 1;
+
+        display: grid;
+        gap: 6px;
+      }
+
+      button {
+        background: var(--background-middle);
+        color: var(--color-dark-and-light);
+        border: 0;
+        border-radius: var(--border-radius);
+
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+
+        font: inherit;
+        font-size: var(--font-size-l);
+        cursor: pointer;
+      }
+
+      button:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.3;
       }
 
       .heading-forecast {
@@ -180,12 +224,9 @@ class StationMap extends LitElement {
       <svg
         xmlns="http://www.w3.org/2000/svg"
         xmlns:xlink="http://www.w3.org/1999/xlink"
-        viewBox="${StationMap._viewBox(mapCenter)}"
+        viewBox="${StationMap._viewBox(mapCenter, this.zoomLevel)}"
       >
-        <g
-          transform="${mapTransform}"
-          pointer-events="none"
-        >
+        <g transform="${mapTransform}" pointer-events="none">
           ${unsafeSVG(this.mapMarkup ?? '')}
         </g>
 
@@ -271,7 +312,39 @@ class StationMap extends LitElement {
           })}
         </g>
       </svg>
+      <div class="zoom-controls" aria-label="Kartan zoomaus">
+        <button
+          type="button"
+          aria-label="Lähennä karttaa"
+          ?disabled=${this.zoomLevel >= StationMap.maximumZoom}
+          @click=${() => this.zoomIn()}
+        >
+          +
+        </button>
+        <button
+          type="button"
+          aria-label="Loitonna karttaa"
+          ?disabled=${this.zoomLevel <= StationMap.minimumZoom}
+          @click=${() => this.zoomOut()}
+        >
+          −
+        </button>
+      </div>
     `;
+  }
+
+  private zoomIn() {
+    this.zoomLevel = Math.min(
+      this.zoomLevel * StationMap.zoomStep,
+      StationMap.maximumZoom
+    );
+  }
+
+  private zoomOut() {
+    this.zoomLevel = Math.max(
+      this.zoomLevel / StationMap.zoomStep,
+      StationMap.minimumZoom
+    );
   }
 
   connectedCallback() {
@@ -329,9 +402,9 @@ class StationMap extends LitElement {
     return `translate(${viewCenterX} ${viewCenterY}) scale(${zoom}) translate(${-mapCenterX} ${-mapCenterY})`;
   }
 
-  static _viewBox(location?: { lon: number; lat: number }) {
-    const width = 2.2;
-    const height = 3.3;
+  static _viewBox(location?: { lon: number; lat: number }, zoomLevel = 1) {
+    const width = 2.2 / zoomLevel;
+    const height = 3.3 / zoomLevel;
 
     if (location === undefined) {
       return '23.749041100000003 -61.4063682 1.8 2';
