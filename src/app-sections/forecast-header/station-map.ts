@@ -123,6 +123,12 @@ class StationMap extends LitElement {
         opacity: 0.3;
       }
 
+      @media only screen and (max-width: 799px) {
+        button {
+          border-radius: 50%;
+        }
+      }
+
       .heading-forecast {
         font-size: var(--font-size-xs);
         color: var(--color-dark-and-light);
