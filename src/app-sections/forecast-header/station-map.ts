@@ -110,6 +110,7 @@ class StationMap extends LitElement {
 
         font: inherit;
         font-size: var(--font-size-l);
+        touch-action: manipulation;
         cursor: pointer;
       }
 
