@@ -23,7 +23,7 @@ class SymbolList extends LitElement {
 
       section {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
         gap: var(--space-xl);
       }
 
@@ -38,10 +38,7 @@ class SymbolList extends LitElement {
   }
 
   render() {
-    return html`<weather-section
-      padding
-      liftedHeading="Symbolien selitykset"
-    >
+    return html`<weather-section padding liftedHeading="Symbolien selitykset">
       <section>
         ${weatherSymbols.map((symbol) => {
           return html`<div>

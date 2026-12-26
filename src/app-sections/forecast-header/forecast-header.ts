@@ -78,6 +78,7 @@ class ForecastHeader extends LitElement {
 
       station-map {
         grid-area: 1 / 1;
+        z-index: 0;
         width: 100%;
         margin: 0 auto;
       }
@@ -108,8 +109,8 @@ class ForecastHeader extends LitElement {
 
         line-height: var(--line-height-dense);
 
-        margin-bottom: var(--space-xl);
-        padding: 0 var(--margin);
+        padding: var(--space-l) var(--margin) var(--space-xl) var(--margin);
+        background: color-mix(in srgb, var(--color-gray-400) 40%, transparent);
       }
 
       .selected-label {

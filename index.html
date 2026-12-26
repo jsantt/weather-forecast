@@ -64,16 +64,23 @@
 
         /* Responsive  */
         --margin: var(--space-l);
-        --margin-body: 0;
-        --border-radius: 0;
+        --margin-body: var(--space-s);
         --margin-header: var(--space-m);
+        --border-radius: 0;
+
+        @media only screen and (min-width: 320px) {
+          --margin: var(--space-xl);
+        }
+
+        @media only screen and (min-width: 340px) {
+          --border-radius: 20px;
+        }
 
         @media only screen and (min-width: 400px) {
           --margin: var(--space-xl);
         }
 
         @media only screen and (min-width: 468px) {
-          --border-radius: 20px;
           --margin: var(--space-xl);
           --margin-header: 0;
         }
