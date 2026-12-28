@@ -20,8 +20,6 @@ class LocationSelector extends LitElement {
     return css`
       :host {
         display: block;
-        text-align: center;
-        max-width: 450px;
         margin-bottom: -0.5rem;
         padding-left: var(--space-l);
       }

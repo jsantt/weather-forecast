@@ -84,7 +84,7 @@ class StationMap extends LitElement {
         display: block;
         border-radius: var(--border-radius);
 
-        aspect-ratio: 2.2 / 3.3;
+        aspect-ratio: 2.2 / 1.65;
         width: 100%;
       }
 
@@ -403,10 +403,10 @@ class StationMap extends LitElement {
 
   static _viewBox(location?: { lon: number; lat: number }, zoomLevel = 1) {
     const width = 2.2 / zoomLevel;
-    const height = 3.3 / zoomLevel;
+    const height = 1.65 / zoomLevel;
 
     if (location === undefined) {
-      return '23.749041100000003 -61.4063682 1.8 2';
+      return '23.749041100000003 -61.4063682 1.8 1';
     }
 
     return `${location.lon - width / 2} -${

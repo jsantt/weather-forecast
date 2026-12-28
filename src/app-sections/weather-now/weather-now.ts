@@ -1,4 +1,4 @@
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import type { Station } from '../../backend-calls/observation-data/observation-data.ts';
 import '../weather-section/weather-section.ts';
@@ -36,28 +36,30 @@ class WeatherNow extends LitElement {
       .layout {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        padding-right: var(--space-xl);
+        padding-bottom: var(--space-xl);
       }
 
       .left {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        grid-column: 1;
-        min-width: 0;
-
-        line-height: 0.7;
-        margin-left: -8px;
+        line-height: 0.9;
+        text-align: center;
       }
 
-      .left img {
-        display: block;
+      wind-icon {
+        position: absolute;
+        padding-left: var(--space-l);
+        padding-top: var(--space-l);
+      }
 
-        margin-top: -11px;
+      .symbol {
+        display: block;
+        padding-top: 1.5rem;
+        padding-left: var(--space-l);
       }
 
       .right {
         grid-column: 2;
-        min-width: 0;
+        padding-top: var(--space-xl);
       }
 
       .bottom {
@@ -65,6 +67,16 @@ class WeatherNow extends LitElement {
         grid-column: 1 / -1;
         font-size: var(--font-size-s);
         padding-top: var(--space-l);
+        padding-left: var(--space-xl);
+      }
+
+      .bottom[role='button'] {
+        cursor: pointer;
+      }
+
+      .bottom[role='button']:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
       }
 
       .bottom-row {
@@ -78,18 +90,9 @@ class WeatherNow extends LitElement {
         flex: 1;
       }
 
-      .details-toggle {
-        background: transparent;
-        border: 0;
-        color: var(--color-dark-and-light);
-        cursor: pointer;
+      .details-indicator {
         display: grid;
         padding: var(--space-s);
-      }
-
-      .details-toggle:focus-visible {
-        outline: 2px solid currentColor;
-        outline-offset: 2px;
       }
 
       .station-info {
@@ -155,27 +158,30 @@ class WeatherNow extends LitElement {
     return html`
       <div class="layout">
         <div class="left">
-           <img
-                        width="110"
-                        height="110"
-                        src="${`assets/image/smart/light/11.svg`}"
-                      ></img>
-          <div class="temperature">
-            ${this.observationData?.at(0)?.temperature}<span class="celcius"
-              >°c</span
-            > <wind-icon
+        <wind-icon
                   .degrees="${selectedStation?.windDirection}"
                   large
                   .rating="${
                     selectedStation?.windGust !== undefined
                       ? windClassification(selectedStation.windGust)
-                      : undefined
+                      : 0
                   }"
                   whiteGust
                   .windSpeed="${selectedStation?.wind}"
                   .windGustSpeed="${selectedStation?.windGust}"
-                ></wind-icon>
+                ></wind-icon>  
+         <img
+              class="symbol"
+              width="96"
+              height="96"
+              src="${`assets/image/smart/light/11.svg`}"
+            ></img>
+          <div class="temperature">
+            ${
+              this.observationData?.at(0)?.temperature
+            }<span class="celcius">°c</span> 
           </div>
+          
       </div>
       <div class="right">
         <weather-today
@@ -183,7 +189,21 @@ class WeatherNow extends LitElement {
           ?showWind=${this.showWind}
         ></weather-today>
       </div>
-      <div class="bottom">
+      <div
+        class="bottom"
+        role=${selectedStation ? 'button' : nothing}
+        tabindex=${selectedStation ? 0 : nothing}
+        aria-label=${selectedStation
+          ? this.showStationDetails
+            ? 'Piilota sääaseman tiedot'
+            : 'Näytä sääaseman tiedot'
+          : nothing}
+        aria-expanded=${selectedStation
+          ? this.showStationDetails
+          : nothing}
+        @click=${() => this.toggleStationDetails()}
+        @keydown=${(event: KeyboardEvent) => this.onBottomKeyDown(event)}
+      >
         <div class="bottom-row">
           <div class="bottom-text">
             ${
@@ -197,17 +217,10 @@ class WeatherNow extends LitElement {
           </div>
           ${
             selectedStation
-              ? html`<button
-                  class="details-toggle"
-                  type="button"
-                  aria-label="${this.showStationDetails
-                    ? 'Piilota sääaseman tiedot'
-                    : 'Näytä sääaseman tiedot'}"
-                  aria-expanded="${this.showStationDetails}"
-                  @click=${() => this.toggleStationDetails()}
-                >
-                  <expand-icon ?open=${this.showStationDetails}></expand-icon>
-                </button>`
+              ? html`<expand-icon
+                  class="details-indicator"
+                  ?open=${this.showStationDetails}
+                ></expand-icon>`
               : ''
           }
         </div>
@@ -230,7 +243,24 @@ class WeatherNow extends LitElement {
     `;
   }
 
+  private onBottomKeyDown(event: KeyboardEvent) {
+    if (event.key !== 'Enter' && event.key !== ' ') {
+      return;
+    }
+
+    if (!this.observationData?.some((station) => station.selectedStation)) {
+      return;
+    }
+
+    event.preventDefault();
+    this.toggleStationDetails();
+  }
+
   private toggleStationDetails() {
+    if (!this.observationData?.some((station) => station.selectedStation)) {
+      return;
+    }
+
     this.showStationDetails = !this.showStationDetails;
   }
 }

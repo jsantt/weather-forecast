@@ -254,7 +254,7 @@ class WeatherApp extends LitElement {
         >
         </location-selector>
 
-        <weather-section class="grid-item grid-now" padding>
+        <weather-section class="grid-item grid-now">
           <weather-now
             .observationData=${this._observationData}
             .forecastHours=${this._weatherNowHours}
