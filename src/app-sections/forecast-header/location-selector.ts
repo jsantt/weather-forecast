@@ -10,9 +10,6 @@ class LocationSelector extends LitElement {
     return 'location-selector';
   }
 
-  @property({ type: Boolean, reflect: true })
-  loading: boolean = false;
-
   @property({ type: Object })
   place?: Place;
 
@@ -26,6 +23,7 @@ class LocationSelector extends LitElement {
         text-align: center;
         max-width: 450px;
         margin-bottom: -0.5rem;
+        padding-left: var(--space-l);
       }
     `;
   }
@@ -35,7 +33,6 @@ class LocationSelector extends LitElement {
       .currentValue="${this.city}"
       .items="${LocationSelector.placeList()}"
       key="city"
-      ?loading=${this.loading}
       @combo-box.clicked=${() => (this.city = '')}
       @combo-box.new-value=${this._onComboBoxNewValue}
     ></combo-box>`;

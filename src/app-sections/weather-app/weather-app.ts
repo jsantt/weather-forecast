@@ -248,7 +248,6 @@ class WeatherApp extends LitElement {
         <top-bar class="grid-item grid-header"></top-bar>
         <location-selector
           class="grid-item grid-location"
-          .loading="${this._loading}"
           .place="${this._forecastPlace}"
           @location-selector.location-changed=${(ev: CustomEvent) =>
             this.locationChanged(ev)}

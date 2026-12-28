@@ -22,13 +22,6 @@ class ComboBox extends LitElement {
   key?: string;
 
   @property({ type: Boolean, reflect: true })
-  loading: boolean = false;
-
-  // loading plus some delay, as users might not otherwise notice the loading
-  @property({ type: Boolean, reflect: true })
-  _loadingPlus: boolean = false;
-
-  @property({ type: Boolean, reflect: true })
   _open: boolean = false;
 
   @state()
@@ -58,6 +51,39 @@ class ComboBox extends LitElement {
         background-color: var(--color-yellow-500);
       }
 
+      form {
+        margin: 0;
+      }
+
+      label {
+        position: absolute !important;
+        clip: rect(1px, 1px, 1px, 1px);
+        padding: 0 !important;
+        border: 0 !important;
+        height: 1px !important;
+        width: 1px !important;
+        overflow: hidden;
+      }
+
+      .combobox {
+        position: relative;
+      }
+
+      input[type='text'] {
+        border: none;
+        border-radius: var(--border-radius);
+        background: transparent;
+        color: var(--color-dark-and-light);
+        font-size: var(--font-size-m);
+        font-weight: var(--font-weight-bold);
+        margin: 0;
+        -webkit-appearance: none;
+      }
+
+      input[type='text']:focus {
+        outline: none;
+      }
+
       ul {
         list-style-type: none;
         padding: 0;
@@ -72,117 +98,6 @@ class ComboBox extends LitElement {
         font-size: var(--font-size-m);
       }
 
-      /* the container must be positioned relative */
-      .combobox {
-        position: relative;
-       
-      }
-
-      .close {
-        color: var(--color-dark-and-light);
-        fill: var(--color-dark-and-light);
-        position: absolute;
-        right: 3px;
-        top: 3px;
-        width: 40px;
-        height: 40px;
-        padding: var(--space-s);
-        top: 10px;
-      }
-
-      @keyframes spin {
-        0% {
-          transform: rotate(0deg);
-        }
-        100% {
-          transform: rotate(360deg);
-        }
-      }
-
-      label {
-        /* hide visually */
-        position: absolute !important;
-        clip: rect(1px, 1px, 1px, 1px);
-        padding: 0 !important;
-        border: 0 !important;
-        height: 1px !important;
-        width: 1px !important;
-        overflow: hidden;
-      }
-
-      input[type='text'] {
-        border: none;
-        border-radius: var(--border-radius);
-
-        color: var(--color-dark-and-light);
-        font-size: var(--font-size-m);
-        font-weight: var(--font-weight-bold);
-
-        margin: 0;
-        padding: 0.425rem var(--space-xl) 0 var(--space-l);
-
-        -webkit-appearance: none;
-      }
-
-      :host([_open]) input[type='text'] {
-        background: var(--background-topmost);
-        border-radius: 2rem;
-
-        margin-top: var(--space-m);
-        margin-bottom: var(--space-l);
-
-        padding: 0.425rem var(--space-xl) 0.425rem var(--space-l);
-        transition: padding var(--transition-time);
-      }
-
-      :host([_open]) {
-        position: fixed;
-        z-index: var(--z-index-floating-2);
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        max-width: 100%;
-        max-height: 100%;
-
-        background-color: rgba(0, 0, 0, 0.5);
-        display: flex;
-        justify-content: center;
-        padding: var(--space-m);
-      }
-
-      :host([_open]) smooth-expand {
-        box-shadow: var(--box-shadow);
-      }
-
-      input {
-        background: transparent;
-      }
-
-      input[type='text']:focus {
-        outline: none;
-        background: var(--background-topmost);
-      }
-
-      smooth-expand {
-        --transition: max-height var(--transition-time);
-        border-radius: 1.5rem;
-
-        margin-top: -3px;
-        position: absolute;
-
-        z-index: var(--z-index-floating-2);
-        /* position the combobox list items to be the same width as the container */
-        top: 100%;
-        left: 0;
-        right: 0;
-
-        background: var(--background-topmost);
-        color: var(--color-dark-and-light);
-        transition: opacity var(--transition-time);
-      }
-
-      /* when navigating through the items using the arrow keys: */
       li[aria-selected='true'],
       li:hover {
         background: var(--background);
@@ -191,6 +106,7 @@ class ComboBox extends LitElement {
       li[aria-selected='true'] strong,
       li:hover strong {
         color: var(--color-gray-100);
+        border-radius: 4px;
       }
 
       a {
@@ -202,9 +118,115 @@ class ComboBox extends LitElement {
         font-weight: var(--font-weight-bold);
       }
 
-      .select {
+      smooth-expand {
+        --transition: max-height var(--transition-time);
+        position: absolute;
+        z-index: var(--z-index-floating-2);
+        top: 100%;
+        left: 0;
+        right: 0;
+        margin-top: -3px;
+        border-radius: 1.5rem;
+        background: var(--background-topmost);
+        color: var(--color-dark-and-light);
+        transition: opacity var(--transition-time);
+      }
+
+      .close {
+        color: var(--color-dark-and-light);
+        fill: var(--color-dark-and-light);
+        position: absolute;
+        right: 3px;
+        top: 10px;
+        width: 40px;
+        height: 40px;
+        padding: var(--space-s);
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Closed combobox: size to the current text and keep the caret adjacent. */
+      :host(:not([_open])) .combobox {
+        align-items: center;
+        display: inline-flex;
+        width: fit-content;
+      }
+
+      :host(:not([_open])) input[type='text'] {
+        flex: none;
+        width: auto;
+      }
+
+      :host(:not([_open])) .select {
+        flex: none;
         height: 16px;
+        margin-left: 2px;
         width: 16px;
+      }
+
+      :host(:not([_open])) smooth-expand {
+        min-width: 12rem;
+      }
+
+      /* Open combobox: use a full-width search field inside the centered overlay. */
+      :host([_open]) {
+        position: fixed;
+        z-index: var(--z-index-floating-2);
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        max-width: 100%;
+        max-height: 100%;
+        padding: var(--space-m);
+        background-color: rgba(0, 0, 0, 0.5);
+      }
+
+      :host([_open]) form {
+        width: 100%;
+        max-width: 450px;
+      }
+
+      :host([_open]) .combobox {
+        align-items: center;
+        display: flex;
+        width: 100%;
+      }
+
+      :host([_open]) input[type='text'] {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: 100%;
+        background: var(--background-topmost);
+        border-radius: 2rem;
+        margin-top: var(--space-m);
+        margin-bottom: var(--space-l);
+        padding: 0.425rem var(--space-xl) 0.425rem var(--space-l);
+        transition: padding var(--transition-time);
+      }
+
+      :host([_open]) smooth-expand {
+        width: 100%;
+        min-width: 0;
+        box-shadow: var(--box-shadow);
+      }
+
+      :host([_open]) .close {
+        top: calc(var(--space-m) + 3px);
+      }
+
+      #combobox-list {
+        padding: var(--space-l);
       }
     `;
   }
@@ -229,6 +251,7 @@ class ComboBox extends LitElement {
             autocapitalize="off"
             spellcheck="false"
             .value=${this.typedValue}
+            size=${Math.max(this.typedValue.length, 1)}
             type="text"
             name="paikka"
             aria-label="Sää paikassa"
@@ -288,16 +311,6 @@ class ComboBox extends LitElement {
           this._focusIndex = -1;
         } else {
           this.closeCombobox();
-        }
-      }
-
-      if (propName === 'loading') {
-        if (this.loading === true) {
-          this._loadingPlus = this.loading;
-        } else {
-          setTimeout(() => {
-            this._loadingPlus = this.loading;
-          }, 1000);
         }
       }
     });
