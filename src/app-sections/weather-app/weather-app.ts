@@ -256,12 +256,10 @@ class WeatherApp extends LitElement {
         <weather-section transparent class="grid-item grid-map">
           <slot name="place"></slot>
           <station-map
-            ?showDetails="${this._showDetails}"
             .location="${this._location}"
             .observationData=${this._observationData}
             ?observationError=${this._observationError}
             ?showFeelsLike="${this._showFeelsLike}"
-            ?showWind="${this._showWind}"
           ></station-map>
 
           <div class="by">
