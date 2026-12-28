@@ -21,7 +21,7 @@ import '../../backend-calls/observation-data/observation-data.ts';
 import '../forecast-header/top-bar.ts';
 import '../forecast-header/location-selector.ts';
 import '../weather-section/weather-section.ts';
-import '../forecast-header/forecast-header.ts';
+import '../forecast-header/station-map.ts';
 import '../weather-now/weather-now.ts';
 import '../bottom-sheet/bottom-sheet.ts';
 import {
@@ -235,15 +235,6 @@ class WeatherApp extends LitElement {
       >
       </forecast-data>
 
-      <bottom-sheet
-        ?showDetails="${this._showDetails}"
-        ?showFeelsLike="${this._showFeelsLike}"
-        ?showWind="${this._showWind}"
-        ?darkMode="${this._darkMode}"
-        @location-selector.location-changed=${(ev: CustomEvent) =>
-          this.locationChanged(ev)}
-      ></bottom-sheet>
-
       <div class="grid-container">
         <top-bar class="grid-item grid-header"></top-bar>
         <location-selector
@@ -264,16 +255,15 @@ class WeatherApp extends LitElement {
 
         <weather-section transparent class="grid-item grid-map">
           <slot name="place"></slot>
-          <forecast-header
+          <station-map
             ?showDetails="${this._showDetails}"
-            ?loading="${this._loading}"
             .location="${this._location}"
-            .observationData="${this._observationData}"
-            ?observationError="${this._observationError || this._forecastError}"
+            .observationData=${this._observationData}
+            ?observationError=${this._observationError}
             ?showFeelsLike="${this._showFeelsLike}"
             ?showWind="${this._showWind}"
-          >
-          </forecast-header>
+          ></station-map>
+
           <div class="by">
             <div>Ilmatieteen laitoksen avoin data</div>
 
@@ -291,7 +281,7 @@ class WeatherApp extends LitElement {
               pink
               transparent
               class="grid-item grid-forecast"
-              liftedHeading="Meteorologin 10 vrk sääennuste"
+              liftedHeading="10 vrk sääennuste"
               settings
               ?padding=${false}
               @weather-section.settings-clicked=${() =>
@@ -328,6 +318,15 @@ class WeatherApp extends LitElement {
         <symbol-list class="grid-item grid-symbols"></symbol-list>
 
         <app-copyright class="grid-item grid-copy"> </app-copyright>
+
+        <bottom-sheet
+          ?showDetails="${this._showDetails}"
+          ?showFeelsLike="${this._showFeelsLike}"
+          ?showWind="${this._showWind}"
+          ?darkMode="${this._darkMode}"
+          @location-selector.location-changed=${(ev: CustomEvent) =>
+            this.locationChanged(ev)}
+        ></bottom-sheet>
       </div>
     `;
   }

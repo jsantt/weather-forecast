@@ -26,7 +26,6 @@ class WeatherToday extends LitElement {
         --color-dayHeader-font: var(--color-gray-100);
         --color-toggle-background: var(--color-yellow-300);
 
-        background: var(--background-middle);
         color: var(--color-dark-and-light);
         display: block;
         padding-bottom: var(--space-s);

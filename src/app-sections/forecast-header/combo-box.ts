@@ -74,7 +74,7 @@ class ComboBox extends LitElement {
         border-radius: var(--border-radius);
         background: transparent;
         color: var(--color-dark-and-light);
-        font-size: var(--font-size-m);
+        font-size: var(--font-size-s);
         font-weight: var(--font-weight-bold);
         margin: 0;
         -webkit-appearance: none;
@@ -95,7 +95,7 @@ class ComboBox extends LitElement {
       li {
         padding: var(--space-m) var(--space-s);
         margin: 0;
-        font-size: var(--font-size-m);
+        font-size: var(--font-size-s);
       }
 
       li[aria-selected='true'],
@@ -138,8 +138,8 @@ class ComboBox extends LitElement {
         position: absolute;
         right: 3px;
         top: 10px;
-        width: 40px;
-        height: 40px;
+        width: 30px;
+        height: 30px;
         padding: var(--space-s);
       }
 

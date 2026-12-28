@@ -1,4 +1,4 @@
-import { css, html, LitElement, nothing } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import type { Station } from '../../backend-calls/observation-data/observation-data.ts';
 import '../weather-section/weather-section.ts';
@@ -36,6 +36,7 @@ class WeatherNow extends LitElement {
       .layout {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        padding-top: var(--space-m);
         padding-right: var(--space-xl);
         padding-bottom: var(--space-xl);
       }
@@ -70,29 +71,29 @@ class WeatherNow extends LitElement {
         padding-left: var(--space-xl);
       }
 
-      .bottom[role='button'] {
+      .bottom-row {
+        align-items: center;
+        background: transparent;
+        border: 0;
+        color: var(--color-dark-and-light);
         cursor: pointer;
+        display: flex;
+        gap: var(--space-m);
+        justify-content: space-between;
+        padding: 0;
+        font-family: var(--font-family-primary);
+        font-size: var(--font-size-s);
+        text-align: left;
+        width: 100%;
       }
 
-      .bottom[role='button']:focus-visible {
+      .bottom-row:focus-visible {
         outline: 2px solid currentColor;
         outline-offset: 2px;
       }
 
-      .bottom-row {
-        align-items: center;
-        display: flex;
-        gap: var(--space-m);
-        justify-content: space-between;
-      }
-
       .bottom-text {
         flex: 1;
-      }
-
-      .details-indicator {
-        display: grid;
-        padding: var(--space-s);
       }
 
       .station-info {
@@ -134,7 +135,7 @@ class WeatherNow extends LitElement {
 
       .temperature {
         font-family: var(--font-family-primary);
-        font-size: var(--font-size-xxxxl);
+        font-size: var(--font-size-xxxl);
         font-weight: var(--font-weight-bold);
       }
 
@@ -154,6 +155,13 @@ class WeatherNow extends LitElement {
     const selectedStation = this.observationData?.find(
       (station) => station.selectedStation === true
     );
+    const bottomText =
+      this.observationData?.at(0)?.wawaCode !== undefined
+        ? getWeatherObservation(
+            this.observationData?.at(0)?.wawaCode,
+            this.observationData?.at(0)?.cloudiness
+          )
+        : '';
 
     return html`
       <div class="layout">
@@ -189,45 +197,31 @@ class WeatherNow extends LitElement {
           ?showWind=${this.showWind}
         ></weather-today>
       </div>
-      <div
-        class="bottom"
-        role=${selectedStation ? 'button' : nothing}
-        tabindex=${selectedStation ? 0 : nothing}
-        aria-label=${selectedStation
-          ? this.showStationDetails
-            ? 'Piilota sääaseman tiedot'
-            : 'Näytä sääaseman tiedot'
-          : nothing}
-        aria-expanded=${selectedStation
-          ? this.showStationDetails
-          : nothing}
-        @click=${() => this.toggleStationDetails()}
-        @keydown=${(event: KeyboardEvent) => this.onBottomKeyDown(event)}
-      >
-        <div class="bottom-row">
-          <div class="bottom-text">
-            ${
-              this.observationData?.at(0)?.wawaCode !== undefined
-                ? getWeatherObservation(
-                    this.observationData?.at(0)?.wawaCode,
-                    this.observationData?.at(0)?.cloudiness
-                  )
-                : ''
-            }
-          </div>
-          ${
-            selectedStation
-              ? html`<expand-icon
-                  class="details-indicator"
-                  ?open=${this.showStationDetails}
-                ></expand-icon>`
-              : ''
-          }
-        </div>
+      <div class="bottom">
+        ${
+          selectedStation
+            ? html`<button
+                class="bottom-row"
+                type="button"
+                aria-label="${this.showStationDetails
+                  ? 'Piilota sääaseman tiedot'
+                  : 'Näytä sääaseman tiedot'}"
+                aria-expanded=${this.showStationDetails}
+                aria-controls="station-details"
+                @click=${this.toggleStationDetails}
+              >
+                <span class="bottom-text">${bottomText}</span>
+                <expand-icon ?open=${this.showStationDetails}></expand-icon>
+              </button>`
+            : html`<div class="bottom-row">
+                <span class="bottom-text">${bottomText}</span>
+              </div>`
+        }
         ${
           selectedStation
             ? html`<div class="station-info">
                 <smooth-expand
+                  id="station-details"
                   class="selected-details"
                   ?expanded=${this.showStationDetails}
                 >
@@ -243,24 +237,7 @@ class WeatherNow extends LitElement {
     `;
   }
 
-  private onBottomKeyDown(event: KeyboardEvent) {
-    if (event.key !== 'Enter' && event.key !== ' ') {
-      return;
-    }
-
-    if (!this.observationData?.some((station) => station.selectedStation)) {
-      return;
-    }
-
-    event.preventDefault();
-    this.toggleStationDetails();
-  }
-
   private toggleStationDetails() {
-    if (!this.observationData?.some((station) => station.selectedStation)) {
-      return;
-    }
-
     this.showStationDetails = !this.showStationDetails;
   }
 }

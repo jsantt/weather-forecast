@@ -4,10 +4,37 @@ import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
 import '../../common-components/error-notification.js';
 import '../../common-components/wind-icon.ts';
+import '../../common-components/segmented-control.ts';
+import '../../common-components/smooth-expand.js';
+import '../../common-components/expand-icon.js';
 import { isNight } from './sun-calculations.ts';
 import { property, state } from 'lit/decorators.js';
 import { Station } from '../../backend-calls/observation-data/observation-data.ts';
-import { getWeatherObservation } from '../../backend-calls/observation-data/weather-symbol-name.ts';
+import type { SegmentedControlOption } from '../../common-components/segmented-control.ts';
+
+type MapView = 'Lähellä' | 'Suomi';
+
+const MAP_VIEW_OPTIONS: SegmentedControlOption[] = [
+  { label: 'Lähellä', value: 'Lähellä' },
+  { label: 'Suomi', value: 'Suomi' },
+];
+type MapDataView =
+  | 'weather'
+  | 'snow'
+  | 'rain'
+  | 'humidity'
+  | 'pressure'
+  | 'visibility';
+const MAP_DATA_OPTIONS: Array<SegmentedControlOption & { value: MapDataView }> =
+  [
+    { label: 'Lämpötila', value: 'weather' },
+    { label: 'Lumi cm', value: 'snow' },
+    { label: 'Sade mm/h', value: 'rain' },
+    { label: 'Kosteus %', value: 'humidity' },
+    { label: 'Paine hPa', value: 'pressure' },
+    { label: 'Näkyvyys km', value: 'visibility' },
+  ];
+const FINLAND_MAP_CENTER = { lon: 25.5, lat: 64.8 };
 
 // TODO: move to source once it is converted into TS
 type LocationCoordinates = {
@@ -53,6 +80,15 @@ class StationMap extends LitElement {
   private zoomLevel = StationMap.maximumZoom;
 
   @state()
+  private mapView: MapView = 'Lähellä';
+
+  @state()
+  private mapDataView: MapDataView = 'weather';
+
+  @state()
+  private mapExpanded = true;
+
+  @state()
   private mapMarkup?: string;
 
   static get styles() {
@@ -82,24 +118,50 @@ class StationMap extends LitElement {
       svg {
         background: var(--map-water);
         display: block;
-        border-radius: var(--border-radius);
+        border-radius: 0;
 
-        aspect-ratio: 2.2 / 1.65;
+        aspect-ratio: 2.2 / 1.85;
         width: 100%;
       }
 
-      .zoom-controls {
-        position: absolute;
-        right: var(--space-m);
-        top: var(--space-m);
-        z-index: 1;
-
-        display: grid;
-        gap: 6px;
+      .map-panel {
+        background: var(--map-water);
+        border-radius: var(--border-radius);
+        min-height: 2.5rem;
+        overflow: hidden;
+        position: relative;
       }
 
-      button {
-        background: var(--background-middle);
+      .map-controls {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        height: 2.5rem;
+        margin-bottom: -2.5rem;
+        position: relative;
+        z-index: 1;
+      }
+
+      .view-selector {
+        grid-column: 2;
+        justify-self: center;
+      }
+
+      .data-selector {
+        --background-middle: var(--map-water);
+        --border-radius: 0;
+
+        padding-bottom: var(--space-l);
+      }
+
+      .map-toggle {
+        grid-column: 3;
+        justify-self: end;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: transparent;
         color: var(--color-dark-and-light);
         border: 0;
         border-radius: var(--border-radius);
@@ -107,27 +169,18 @@ class StationMap extends LitElement {
         width: 2.5rem;
         height: 2.5rem;
         padding: 0;
+        padding-right: 2.25rem;
 
-        font: inherit;
-        font-size: var(--font-size-l);
-        touch-action: manipulation;
         cursor: pointer;
       }
 
-      button:focus-visible {
+      .map-toggle:focus-visible {
         outline: 2px solid currentColor;
         outline-offset: 2px;
       }
 
-      button:disabled {
-        cursor: not-allowed;
-        opacity: 0.3;
-      }
-
-      @media only screen and (max-width: 799px) {
-        button {
-          border-radius: 50%;
-        }
+      .map-toggle expand-icon {
+        display: flex;
       }
 
       .heading-forecast {
@@ -135,19 +188,21 @@ class StationMap extends LitElement {
         color: var(--color-dark-and-light);
       }
 
-      .temperature {
+      .station-value {
         font-size: 0.13px;
 
         text-rendering: optimizeLegibility;
       }
-      .temperature.home-station {
-        font-size: 0.3px;
+
+      .station-name {
+        font-size: 0.1px;
+        pointer-events: none;
       }
 
-      circle {
-        stroke: var(--background-station);
-        fill: var(--background-station);
+      .station-unit {
+        font-size: 0.5em;
       }
+
       /* for debugging
       circle.collides {
         stroke: red;
@@ -163,9 +218,9 @@ class StationMap extends LitElement {
         font-synthesis: style;
       }
 
-      circle.selected-station {
-        fill: var(--background-selected-station);
-        stroke: var(--background-selected-station);
+      circle {
+        fill: transparent;
+        stroke: transparent;
       }
 
       circle.original-location {
@@ -177,7 +232,7 @@ class StationMap extends LitElement {
       }
 
       use,
-      .temperature {
+      .station-value {
         pointer-events: none;
       }
 
@@ -208,7 +263,10 @@ class StationMap extends LitElement {
       </error-notification>`;
     }
 
-    const mapCenter = this.location;
+    const mapCenter =
+      this.mapView === 'Suomi'
+        ? { ...this.location, ...FINLAND_MAP_CENTER }
+        : this.location;
     const mapWidthKm = 1.8 * Math.cos((mapCenter.lat * Math.PI) / 180) * 111.32;
     const backgroundZoom = mapWidthKm / 40;
     const mapTransform = StationMap.createMapTransform(
@@ -220,130 +278,219 @@ class StationMap extends LitElement {
     );
 
     return html`
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        xmlns:xlink="http://www.w3.org/1999/xlink"
-        viewBox="${StationMap._viewBox(mapCenter, this.zoomLevel)}"
-      >
-        <g transform="${mapTransform}" pointer-events="none">
-          ${unsafeSVG(this.mapMarkup ?? '')}
-        </g>
+      <div class="map-panel">
+        <!-- div class="map-controls">
+          <segmented-control
+            class="view-selector"
+            label="Kartan näkymä"
+            .options=${MAP_VIEW_OPTIONS}
+            .value=${this.mapView}
+            @click=${this.showMap}
+            @segmented-control.change=${this.onMapViewChange}
+          ></segmented-control>
+          <button
+            class="map-toggle"
+            type="button"
+            aria-label="${this.mapExpanded ? 'Piilota kartta' : 'Näytä kartta'}"
+            aria-expanded=${this.mapExpanded}
+            @click=${this.toggleMap}
+          >
+            <expand-icon ?open=${this.mapExpanded}></expand-icon>
+          </button>
+        </div-->
+        <smooth-expand ?expanded=${this.mapExpanded}>
+          <div>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              xmlns:xlink="http://www.w3.org/1999/xlink"
+              viewBox="${StationMap._viewBox(mapCenter, this.zoomLevel)}"
+            >
+              <g transform="${mapTransform}" pointer-events="none">
+                ${unsafeSVG(this.mapMarkup ?? '')}
+              </g>
 
-        <g>
-          ${this.observationData?.map((observation: Station, index) => {
-            if (
-              observation.latForMap === undefined ||
-              observation.lonForMap === undefined
-            ) {
-              return svg`<g></g>`;
-            }
+              <g>
+                ${this.observationData?.map((observation: Station, index) => {
+                  if (!this.shouldDisplayObservation(observation)) {
+                    return svg`<g></g>`;
+                  }
 
-            return svg`
-            <g>
-              <circle
-              class="${classMap({
-                'selected-station': observation.selectedStation === true,
-                'home-station': observation.calculated === true,
-                collides: observation.collision === true,
-              })}"
-                @click="${() => this._stationClicked(index)}"
-                cx="${observation.lonForMap}"
-                cy="${-1 * observation.latForMap}"
-                r="${observation.calculated ? 0.26 : 0.11}"
+                  const displayValue = this.getDisplayValue(observation);
+                  if (
+                    observation.latForMap === undefined ||
+                    observation.lonForMap === undefined ||
+                    displayValue === undefined
+                  ) {
+                    return svg`<g></g>`;
+                  }
 
-                stroke-width="0.013"
-                stroke="transparent"
-              ></circle>
-
-              <use
-                x="${
-                  observation.calculated
-                    ? observation.lonForMap - 0.29
-                    : observation.lonForMap - 0.12
-                }"
-                y="${
-                  observation.calculated
-                    ? -1 * observation.latForMap - 0.13
-                    : -1 * observation.latForMap - 0.06
-                }"
-                width="${observation.calculated ? 0.4 : 0.2}"
-                height="${observation.calculated ? 0.4 : 0.2}"
-                href=${`assets/image/smart/light/${
-                  (observation.smartSymbol || 0) + this.hundredIfNight
-                }.svg#smartSymbol${
-                  (observation.smartSymbol || 0) + this.hundredIfNight
-                }`}
-              ></use>
-
-
-
-              ${
-                this.showFeelsLike === true &&
-                (observation.feelsLike === undefined ||
-                  Number.isNaN(observation.feelsLike))
-                  ? ''
-                  : svg`
-                  <text class=${classMap({
-                    temperature: true,
+                  return svg`
+                <g>
+                  <circle
+                  class="${classMap({
                     'selected-station': observation.selectedStation === true,
-                    'home-station': observation.calculated === true,
+                    collides: observation.collision === true,
+                  })}"
+                    @click="${() => this._stationClicked(index)}"
+                    cx="${observation.lonForMap}"
+                    cy="${-1 * observation.latForMap}"
+                    r="0.11"
+
+                    stroke-width="0.013"
+                    stroke="transparent"
+                  ></circle>
+
+                  <use
+                    x="${observation.lonForMap - 0.12}"
+                    y="${-1 * observation.latForMap - 0.06}"
+                    width="0.2"
+                    height="0.2"
+                    href=${`assets/image/smart/light/${
+                      (observation.smartSymbol || 0) + this.hundredIfNight
+                    }.svg#smartSymbol${
+                      (observation.smartSymbol || 0) + this.hundredIfNight
+                    }`}
+                  ></use>
+
+                  <text class=${classMap({
+                    'station-value': true,
+                    'selected-station': observation.selectedStation === true,
                   })}
                   paint-order="stroke"
                   stroke-width="0.02"
-                  text-anchor="end" 
-                  x="${
-                    observation.calculated
-                      ? observation.lonForMap + 0.16
-                      : observation.lonForMap + 0.07
-                  }"
-                    y="${
-                      observation.calculated
-                        ? -1 * observation.latForMap + 0.0
-                        : -1 * observation.latForMap - 0
-                    }">${
-                      this.showFeelsLike === true
-                        ? svg`<tspan class="feels-like">${observation.feelsLike}`
-                        : svg`${Math.round(observation.temperature)}`
-                    }</text>`
-              }
-          </g>
-            `;
-          })}
-        </g>
-      </svg>
-      <div class="zoom-controls" aria-label="Kartan zoomaus">
-        <button
-          type="button"
-          aria-label="Lähennä karttaa"
-          ?disabled=${this.zoomLevel >= StationMap.maximumZoom}
-          @click=${() => this.zoomIn()}
-        >
-          +
-        </button>
-        <button
-          type="button"
-          aria-label="Loitonna karttaa"
-          ?disabled=${this.zoomLevel <= StationMap.minimumZoom}
-          @click=${() => this.zoomOut()}
-        >
-          −
-        </button>
+                  text-anchor="end"
+                  x="${observation.lonForMap + 0.07}"
+                  y="${-1 * observation.latForMap}">${
+                    this.showFeelsLike === true &&
+                    this.mapDataView === 'weather'
+                      ? svg`<tspan class="feels-like">${displayValue.value}</tspan>`
+                      : svg`<tspan>${displayValue.value}</tspan>`
+                  }<tspan class="station-unit" dx="0.1em">${
+                    displayValue.unit
+                  }</tspan>
+                  </text>
+                </g>
+                `;
+                })}
+              </g>
+              <g>
+                ${this.observationData?.map((observation) => {
+                  if (
+                    observation.selectedStation !== true ||
+                    !observation.name ||
+                    observation.latForMap === undefined ||
+                    observation.lonForMap === undefined ||
+                    !this.shouldDisplayObservation(observation)
+                  ) {
+                    return svg`<g></g>`;
+                  }
+
+                  return svg`<text
+                    class="station-name selected-station"
+                    paint-order="stroke"
+                    stroke="white"
+                    stroke-width="0.02"
+                    text-anchor="middle"
+                    x="${observation.lonForMap}"
+                    y="${-1 * observation.latForMap - 0.11}"
+                  >${observation.name}</text>`;
+                })}
+              </g>
+            </svg>
+            <segmented-control
+              class="data-selector"
+              label="Kartalla näytettävä tieto"
+              .options=${MAP_DATA_OPTIONS}
+              .value=${this.mapDataView}
+              .wrap=${true}
+              @segmented-control.change=${this.onMapDataViewChange}
+            ></segmented-control>
+          </div>
+        </smooth-expand>
       </div>
     `;
   }
 
-  private zoomIn() {
-    this.zoomLevel = Math.min(
-      this.zoomLevel * StationMap.zoomStep,
-      StationMap.maximumZoom
+  private toggleMap() {
+    this.mapExpanded = !this.mapExpanded;
+  }
+
+  private showMap() {
+    this.mapExpanded = true;
+  }
+
+  private onMapDataViewChange(event: CustomEvent<string>) {
+    const nextView = MAP_DATA_OPTIONS.find(
+      (option) => option.value === event.detail
+    )?.value;
+    if (nextView === undefined) {
+      return;
+    }
+
+    this.mapDataView = nextView;
+  }
+
+  private shouldDisplayObservation(observation: Station): boolean {
+    return (
+      observation.latForMap !== undefined &&
+      observation.lonForMap !== undefined &&
+      this.getDisplayValue(observation) !== undefined &&
+      Number.isFinite(observation.smartSymbol)
     );
   }
 
-  private zoomOut() {
-    this.zoomLevel = Math.max(
-      this.zoomLevel / StationMap.zoomStep,
-      StationMap.minimumZoom
-    );
+  private getDisplayValue(
+    observation: Station
+  ): { value: string; unit: string } | undefined {
+    const value = {
+      temperature:
+        this.showFeelsLike === true
+          ? observation.feelsLike
+          : observation.temperature,
+      snow: observation.snow,
+      rain: observation.rainExplanation,
+      humidity: observation.humidity,
+      pressure: observation.pressure,
+      visibility: observation.visibility,
+    }[this.mapDataView === 'weather' ? 'temperature' : this.mapDataView];
+    if (value === undefined || !Number.isFinite(value)) {
+      return;
+    }
+
+    if (this.mapDataView === 'weather') {
+      return { value: `${Math.round(value)}`, unit: '°C' };
+    }
+
+    if (this.mapDataView === 'snow') {
+      return { value: `${Number(value.toFixed(1))}`, unit: 'cm' };
+    }
+
+    if (this.mapDataView === 'rain') {
+      return { value: `${Number(value.toFixed(1))}`, unit: 'mm/h' };
+    }
+
+    if (this.mapDataView === 'humidity') {
+      return { value: `${Math.round(value)}`, unit: '%' };
+    }
+
+    if (this.mapDataView === 'pressure') {
+      return { value: `${Number(value.toFixed(1))}`, unit: 'hPa' };
+    }
+
+    return { value: `${Math.round(value)}`, unit: 'km' };
+  }
+
+  private onMapViewChange(event: CustomEvent<string>) {
+    if (event.detail !== 'Lähellä' && event.detail !== 'Suomi') {
+      return;
+    }
+
+    this.mapView = event.detail;
+    this.mapExpanded = true;
+    this.zoomLevel =
+      this.mapView === 'Suomi'
+        ? StationMap.minimumZoom
+        : StationMap.maximumZoom;
   }
 
   connectedCallback() {
@@ -403,18 +550,19 @@ class StationMap extends LitElement {
 
   static _viewBox(location?: { lon: number; lat: number }, zoomLevel = 1) {
     const width = 2.2 / zoomLevel;
-    const height = 1.65 / zoomLevel;
+    const baseHeight = 1.65 / zoomLevel;
+    const addedTopHeight = 0.2 / zoomLevel;
+    const height = baseHeight + addedTopHeight;
 
     if (location === undefined) {
       return '23.749041100000003 -61.4063682 1.8 1';
     }
 
-    return `${location.lon - width / 2} -${
-      location.lat + height / 2
-    } ${width} ${height}`;
+    const top = -location.lat - baseHeight / 2 - addedTopHeight;
+    return `${location.lon - width / 2} ${top} ${width} ${height}`;
   }
 
-  _stationClicked(index) {
+  _stationClicked(index: number) {
     this.selectedIndex = index;
     this._dispatch('station-map.selected', index);
   }

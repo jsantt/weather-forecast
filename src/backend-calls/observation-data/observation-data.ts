@@ -111,7 +111,14 @@ class ObservationData extends LitElement {
         const calculatedItem = this.calculateStationDetails(
           formattedObservations
         );
-        const allObservations = [calculatedItem, ...formattedObservations];
+        const allObservations = [calculatedItem, ...formattedObservations].map(
+          (observation) => ({
+            ...observation,
+            pressure: Number.isFinite(observation.pressure)
+              ? Math.round(observation.pressure)
+              : observation.pressure,
+          })
+        );
 
         const observationsWithMapCoordinates =
           addCoordinatesForMap(allObservations);
