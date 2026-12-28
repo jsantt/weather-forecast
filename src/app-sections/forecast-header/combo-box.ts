@@ -1,4 +1,4 @@
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 
 import '../../common-components/smooth-expand.js';
 import '../../common-components/svg-icon.js';
@@ -72,13 +72,12 @@ class ComboBox extends LitElement {
         font-size: var(--font-size-m);
       }
 
-      /*the container must be positioned relative:*/
+      /* the container must be positioned relative */
       .combobox {
         position: relative;
-        display: block;
+       
       }
 
-      .refresh,
       .close {
         color: var(--color-dark-and-light);
         fill: var(--color-dark-and-light);
@@ -88,14 +87,7 @@ class ComboBox extends LitElement {
         width: 40px;
         height: 40px;
         padding: var(--space-s);
-      }
-
-      .close {
         top: 10px;
-      }
-      :host([_loadingPlus]) .refresh {
-        animation: spin 1s infinite linear;
-        transform-origin: center center;
       }
 
       @keyframes spin {
@@ -119,23 +111,16 @@ class ComboBox extends LitElement {
       }
 
       input[type='text'] {
-        background: var(--background-middle);
         border: none;
         border-radius: var(--border-radius);
 
         color: var(--color-dark-and-light);
-        font-size: var(--font-size-l);
+        font-size: var(--font-size-m);
         font-weight: var(--font-weight-bold);
 
         margin: 0;
-        width: 100%;
-        padding: 0.425rem var(--space-xl) 0.425rem var(--space-l);
-        text-align: center;
+        padding: 0.425rem var(--space-xl) 0 var(--space-l);
 
-        transition: padding var(--transition-time),
-          border-radius 0.15s ease var(--transition-time);
-        /*user-select: none;
-        -webkit-user-select: none;*/
         -webkit-appearance: none;
       }
 
@@ -146,6 +131,7 @@ class ComboBox extends LitElement {
         margin-top: var(--space-m);
         margin-bottom: var(--space-l);
 
+        padding: 0.425rem var(--space-xl) 0.425rem var(--space-l);
         transition: padding var(--transition-time);
       }
 
@@ -167,6 +153,10 @@ class ComboBox extends LitElement {
 
       :host([_open]) smooth-expand {
         box-shadow: var(--box-shadow);
+      }
+
+      input {
+        background: transparent;
       }
 
       input[type='text']:focus {
@@ -211,13 +201,18 @@ class ComboBox extends LitElement {
       strong {
         font-weight: var(--font-weight-bold);
       }
+
+      .select {
+        height: 16px;
+        width: 16px;
+      }
     `;
   }
 
   render() {
     return html`
       <form autocomplete="off" spellcheck="false">
-        <label id="paikka" for="comboInput"> Valitse paikka </label>
+        <label id="paikka" for="comboInput">Valitse paikka</label>
         <div
           class="combobox"
           role="combobox"
@@ -240,13 +235,19 @@ class ComboBox extends LitElement {
             aria-autocomplete="list"
             @click="${this.onInputClick}"
           />
-          <svg-icon
-            @click="${this.refresh}"
-            class="${this._open === true ? 'close' : 'refresh'}"
-            path="${this._open === true
-              ? 'assets/image/icons.svg#close'
-              : 'assets/image/icons.svg#refresh'}"
-          ></svg-icon>
+          ${!this._open
+            ? html`<svg-icon
+                class="select"
+                path="assets/image/icons.svg#caret-down"
+              ></svg-icon>`
+            : nothing}
+          ${this._open
+            ? html`<svg-icon
+                @click="${this.close}"
+                class="close"
+                path="assets/image/icons.svg#close"
+              ></svg-icon>`
+            : nothing}
           <smooth-expand ?expanded="${this._open}">
             <ul
               @mouseover="${this.clearSelected}"
@@ -309,7 +310,7 @@ class ComboBox extends LitElement {
     this.dispatch('combo-box.clicked');
   }
 
-  refresh() {
+  close() {
     if (this.typedValue === '') {
       this.typedValue = this._previousValue ?? '';
     }

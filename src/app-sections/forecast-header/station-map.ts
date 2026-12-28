@@ -220,14 +220,6 @@ class StationMap extends LitElement {
     );
 
     return html`
-      <h3 class="heading">
-        ${this.observationData?.at(this.selectedIndex)?.wawaCode !== undefined
-          ? getWeatherObservation(
-              this.observationData?.at(this.selectedIndex)?.wawaCode,
-              this.observationData?.at(this.selectedIndex)?.cloudiness
-            )
-          : ''}
-      </h3>
       <svg
         xmlns="http://www.w3.org/2000/svg"
         xmlns:xlink="http://www.w3.org/1999/xlink"

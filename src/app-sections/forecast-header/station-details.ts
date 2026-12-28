@@ -1,6 +1,7 @@
 import { css, html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { Station } from '../../backend-calls/observation-data/observation-data.ts';
+import './last-updated.ts';
 
 class StationDetails extends LitElement {
   static get is() {
@@ -20,6 +21,7 @@ class StationDetails extends LitElement {
         grid-template-columns: 1fr 1fr 1fr;
         grid-template-rows: auto;
         grid-gap: var(--space-l);
+        padding-top: var(--space-l);
       }
 
       .item {
@@ -53,6 +55,11 @@ class StationDetails extends LitElement {
 
       .description .value {
         font-weight: 300;
+      }
+
+      .updated {
+        grid-column: 1 / -1;
+        justify-self: end;
       }
     `;
   }
@@ -163,6 +170,10 @@ class StationDetails extends LitElement {
         <div class="explanation">symbol</div>
       </div>
     -->
+      <last-updated
+        class="updated"
+        .lastUpdated=${this.station?.timestamp}
+      ></last-updated>
     `;
   }
 

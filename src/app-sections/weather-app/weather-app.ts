@@ -2,7 +2,11 @@ import { css, html, LitElement } from 'lit';
 
 import { state } from 'lit/decorators.js';
 import { LocationCoordinates } from '../forecast-header/station-map.ts';
-import { Forecast } from '../../backend-calls/forecast-data/forecast-data.ts';
+import {
+  Forecast,
+  ForecastHour,
+} from '../../backend-calls/forecast-data/forecast-data.ts';
+import { mapWeatherNowHours } from '../weather-now/weather-now-mapping.ts';
 import {
   Place,
   Station,
@@ -18,6 +22,7 @@ import '../forecast-header/top-bar.ts';
 import '../forecast-header/location-selector.ts';
 import '../weather-section/weather-section.ts';
 import '../forecast-header/forecast-header.ts';
+import '../weather-now/weather-now.ts';
 import '../bottom-sheet/bottom-sheet.ts';
 import {
   getRadiationData,
@@ -46,6 +51,9 @@ class WeatherApp extends LitElement {
 
   @state()
   _forecast?: Forecast;
+
+  @state()
+  _weatherNowHours: ForecastHour[] = [];
 
   @state()
   _forecastError: boolean = false;
@@ -136,7 +144,7 @@ class WeatherApp extends LitElement {
           grid-template-areas:
             'header header'
             'location .'
-            'map sun'
+            'now sun'
             'map links'
             'map info'
             'map info'
@@ -156,6 +164,10 @@ class WeatherApp extends LitElement {
         .grid-location {
           grid-area: location;
           align-self: end;
+        }
+
+        .grid-now {
+          grid-area: now;
         }
 
         .grid-map {
@@ -198,6 +210,7 @@ class WeatherApp extends LitElement {
   private onNewData(event: CustomEvent<Forecast>) {
     this._forecastError = false;
     this._forecast = event.detail;
+    this._weatherNowHours = mapWeatherNowHours(event.detail);
   }
 
   render() {
@@ -242,11 +255,15 @@ class WeatherApp extends LitElement {
         >
         </location-selector>
 
-        <weather-section
-          transparent
-          class="grid-item grid-map"
-          .padding=${false}
-        >
+        <weather-section class="grid-item grid-now" padding>
+          <weather-now
+            .observationData=${this._observationData}
+            .forecastHours=${this._weatherNowHours}
+            ?showWind=${this._showWind}
+          ></weather-now>
+        </weather-section>
+
+        <weather-section transparent class="grid-item grid-map">
           <slot name="place"></slot>
           <forecast-header
             ?showDetails="${this._showDetails}"
