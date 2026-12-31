@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 440" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="cloudySky" x1="0" y1="0" x2="0.1" y2="1">
+      <stop offset="0%" stop-color="#D3DCE2" />
+      <stop offset="45%" stop-color="#E4EAEE" />
+      <stop offset="80%" stop-color="#F2F3F1" />
+      <stop offset="100%" stop-color="#FBF9F6" />
+    </linearGradient>
+    <linearGradient id="cloudBandTop" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.5" />
+      <stop offset="60%" stop-color="#E4EAEE" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#C5D0D8" stop-opacity="0.35" />
+    </linearGradient>
+    <linearGradient id="cloudyRidgeFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C3CDD4" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#FBF9F6" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="cloudyRidgeNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D8DFDC" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#FBF9F6" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect width="390" height="440" fill="url(#cloudySky)" />
+  <path d="M-20 78 Q55 48 135 72 Q215 96 295 62 Q350 40 410 66 L410 155 Q310 175 210 148 Q105 122 -20 150 Z" fill="url(#cloudBandTop)" />
+  <path d="M0 192 Q85 162 175 186 Q265 210 390 170 L390 365 L0 365 Z" fill="url(#cloudyRidgeFar)" />
+  <path d="M0 245 Q100 218 195 240 Q290 262 390 228 L390 415 L0 415 Z" fill="url(#cloudyRidgeNear)" />
+</svg>

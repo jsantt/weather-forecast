@@ -69,10 +69,7 @@ export class LastUpdated extends LitElement {
     }
     return html`
       <span class="last-updated">
-        ${this.minutesAgo === 0
-          ? 'Nyt'
-          : html`${this.minutesAgo} minuutti${this.minutesAgo === 1 ? '' : 'a'}
-            sitten`}
+        ${this.minutesAgo === 0 ? 'Nyt' : html`${this.minutesAgo} min sitten`}
       </span>
     `;
   }

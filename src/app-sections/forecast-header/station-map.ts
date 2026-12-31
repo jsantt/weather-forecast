@@ -44,6 +44,10 @@ const MAP_DATA_OPTIONS: Array<SegmentedControlOption & { value: MapDataView }> =
     { label: 'Pilvisyys', value: 'cloudiness' },
   ];
 
+const NEARBY_STATION_OPTIONS: SegmentedControlOption[] = [
+  { label: 'Sääasemat lähellä', value: 'nearby' },
+];
+
 type LocationCoordinates = {
   lon: number;
   lat: number;
@@ -114,10 +118,16 @@ class StationMap extends LitElement {
       }
 
       .data-selector {
-        --background-middle: var(--map-water);
         --border-radius: 0;
 
-        padding-bottom: var(--space-l);
+        padding: 0 var(--space-l) var(--space-l) var(--space-l);
+      }
+
+      .nearby-selector {
+        left: var(--space-l);
+        position: absolute;
+        top: var(--space-l);
+        z-index: var(--z-index-2);
       }
 
       .station-value {
@@ -303,6 +313,12 @@ class StationMap extends LitElement {
               )}
             </div>`
           : ''}
+        <segmented-control
+          class="nearby-selector"
+          label="Sääasemat"
+          .options=${NEARBY_STATION_OPTIONS}
+          .value=${'nearby'}
+        ></segmented-control>
         <segmented-control
           class="data-selector"
           label="Kartalla näytettävä tieto"

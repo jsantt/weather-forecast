@@ -34,10 +34,9 @@ class SegmentedControl extends LitElement {
       }
 
       .control {
-        background: var(--background-middle);
         border-radius: var(--border-radius);
         display: inline-flex;
-        gap: var(--space-xs);
+        gap: var(--space-s);
         padding: var(--space-xs);
       }
 
@@ -50,9 +49,9 @@ class SegmentedControl extends LitElement {
       }
 
       button {
-        background: transparent;
+        background: var(--background-middle);
         border: 0;
-        border-radius: var(--border-radius);
+        border-radius: 99px;
         color: var(--color-dark-and-light);
         cursor: pointer;
         font: inherit;

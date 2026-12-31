@@ -1,4 +1,4 @@
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 
 import './rain-bars.js';
 import './weather-description.js';
@@ -141,6 +141,10 @@ class WeatherDay extends LitElement {
 
         color: var(--color-dark-and-light);
         margin-bottom: var(--space-s);
+      }
+
+      .hour-sign {
+        font-size: var(--font-size-xxs);
       }
 
       .pressure--text {
@@ -350,7 +354,9 @@ class WeatherDay extends LitElement {
                 : ''}
 
               <div class="hour">
-                ${this._isThird(index) ? html`${hour.hour}` : ''}
+                ${this._isThird(index)
+                  ? html`${hour.hour}<sup class="hour-sign">00</sup>`
+                  : nothing}
               </div>
 
               ${!this._isThird(index)

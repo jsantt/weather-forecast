@@ -1,4 +1,4 @@
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 
 class WeatherSection extends LitElement {
@@ -13,10 +13,16 @@ class WeatherSection extends LitElement {
   heading?: string;
 
   @property({ type: String, reflect: true })
+  smallHeading?: string;
+
+  @property({ type: String, reflect: true })
   liftedHeading?: string;
 
   @property({ type: Boolean, reflect: true })
   settings?: boolean;
+
+  @property({ type: Boolean, reflect: true })
+  lightblue: boolean = false;
 
   @property({ type: String })
   footer?: string;
@@ -40,6 +46,10 @@ class WeatherSection extends LitElement {
       :host([pink]) .lifted-heading {
         background-color: var(--color-pink);
         color: var(--color-dark);
+      }
+
+      :host([lightblue]) section {
+        background-color: #e6ecef;
       }
 
       header {
@@ -76,11 +86,11 @@ class WeatherSection extends LitElement {
         margin-bottom: var(--space-m);
       }
 
-      h2 {
-        color: var(--color-dark-and-light);
-        font-size: var(--font-size-m);
-        margin: 0;
-        padding: 0;
+      .heading {
+        font-size: var(--font-size-s);
+      }
+      .small-heading {
+        font-size: var(--font-size-xxs);
       }
 
       footer {
@@ -99,7 +109,7 @@ class WeatherSection extends LitElement {
   render() {
     return html`
       ${this.liftedHeading === undefined
-        ? ''
+        ? nothing
         : html`<header>
             <h2 class="lifted-heading">${this.liftedHeading}</h2>
             ${this.settings

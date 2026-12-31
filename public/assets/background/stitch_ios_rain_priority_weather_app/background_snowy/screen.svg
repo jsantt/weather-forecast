@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 440" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="snowySky" x1="0" y1="0" x2="0.1" y2="1">
+      <stop offset="0%" stop-color="#D7E6F0" />
+      <stop offset="48%" stop-color="#E8F1F7" />
+      <stop offset="82%" stop-color="#F5F7F7" />
+      <stop offset="100%" stop-color="#FBF9F6" />
+    </linearGradient>
+    <linearGradient id="snowyRidgeFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C8DCE9" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#FBF9F6" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="snowyRidgeNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#FBF9F6" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect width="390" height="440" fill="url(#snowySky)" />
+  <!-- Soft falling snow motes -->
+  <g fill="#FFFFFF" opacity="0.75">
+    <circle cx="52" cy="64" r="2.2" />
+    <circle cx="128" cy="48" r="1.6" />
+    <circle cx="186" cy="86" r="2.4" />
+    <circle cx="256" cy="58" r="1.8" />
+    <circle cx="332" cy="76" r="2.2" />
+    <circle cx="94" cy="126" r="1.8" />
+    <circle cx="222" cy="138" r="2" />
+    <circle cx="298" cy="122" r="1.5" />
+    <circle cx="358" cy="144" r="2" />
+    <circle cx="42" cy="166" r="1.6" />
+  </g>
+  <path d="M0 196 Q84 164 172 188 Q262 212 390 174 L390 365 L0 365 Z" fill="url(#snowyRidgeFar)" />
+  <path d="M0 242 Q98 214 196 236 Q294 258 390 226 L390 415 L0 415 Z" fill="url(#snowyRidgeNear)" />
+</svg>

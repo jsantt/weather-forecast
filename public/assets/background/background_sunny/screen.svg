@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 440" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sunnySky" x1="0" y1="0" x2="0.15" y2="1">
+      <stop offset="0%" stop-color="#CBE6FA" />
+      <stop offset="44%" stop-color="#E5F2FA" />
+      <stop offset="78%" stop-color="#F6F5EE" />
+      <stop offset="100%" stop-color="#FBF9F6" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="80%" cy="16%" r="54%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.9" />
+      <stop offset="35%" stop-color="#FEF3C7" stop-opacity="0.65" />
+      <stop offset="70%" stop-color="#E5F2FA" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#CBE6FA" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sunnyRidgeFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C4DCEB" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#FBF9F6" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="sunnyRidgeNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DCE9E4" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#FBF9F6" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect width="390" height="440" fill="url(#sunnySky)" />
+  <rect width="390" height="440" fill="url(#sunGlow)" />
+  <circle cx="312" cy="70" r="24" fill="#FEF3C7" opacity="0.7" />
+  <path d="M0 198 Q78 162 162 188 Q248 214 328 172 Q364 154 390 168 L390 365 L0 365 Z" fill="url(#sunnyRidgeFar)" />
+  <path d="M0 248 Q102 218 198 240 Q292 262 390 228 L390 415 L0 415 Z" fill="url(#sunnyRidgeNear)" />
+</svg>

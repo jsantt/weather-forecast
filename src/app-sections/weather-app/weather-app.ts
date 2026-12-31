@@ -147,7 +147,6 @@ class WeatherApp extends LitElement {
             'now sun'
             'map links'
             'map info'
-            'map info'
             'forecast info'
             'forecast info'
             'forecast info'
@@ -245,7 +244,7 @@ class WeatherApp extends LitElement {
         >
         </location-selector>
 
-        <weather-section class="grid-item grid-now">
+        <weather-section padding class="grid-item grid-now">
           <weather-now
             .observationData=${this._observationData}
             .forecastHours=${this._weatherNowHours}
@@ -253,8 +252,7 @@ class WeatherApp extends LitElement {
           ></weather-now>
         </weather-section>
 
-        <weather-section transparent class="grid-item grid-map">
-          <slot name="place"></slot>
+        <weather-section class="grid-item grid-map">
           <station-map
             .location="${this._location}"
             .observationData=${this._observationData}
@@ -262,7 +260,7 @@ class WeatherApp extends LitElement {
             ?showFeelsLike="${this._showFeelsLike}"
           ></station-map>
 
-          <div class="by">
+          <!--div class="by">
             <div>Ilmatieteen laitoksen avoin data</div>
 
             <object
@@ -271,7 +269,7 @@ class WeatherApp extends LitElement {
               data="./assets/image/il-avoin-data-logo-rgb.svg"
               aria-label="Ilmatieteen laitoksen avoin data logo"
             ></object>
-          </div>
+          </div-->
         </weather-section>
 
         ${this._forecast

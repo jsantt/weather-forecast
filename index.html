@@ -34,6 +34,8 @@
 
       body {
         /* End of common CSS properties */
+        background-color: var(--background);
+        isolation: isolate;
 
         box-sizing: border-box;
 
@@ -55,6 +57,21 @@
         text-size-adjust: 100%;
       }
 
+      body::before {
+        background-image: url('/assets/background/background_rainy/screen.svg');
+        background-position: top left;
+        background-repeat: no-repeat;
+        background-size: 100vw auto;
+        content: '';
+        height: 300px;
+        left: 0;
+        pointer-events: none;
+        position: absolute;
+        top: 0;
+        width: 100vw;
+        z-index: -1;
+      }
+
       /* CSS VARIABLES */
       body {
         --safe-area-inset-bottom: env(safe-area-inset-bottom, 20px);
@@ -63,13 +80,13 @@
           0 2px 4px -1px rgba(0, 0, 0, 0.06);
 
         /* Responsive  */
-        --margin: var(--space-l);
+        --margin: var(--space-m);
         --margin-body: var(--space-s);
         --margin-header: var(--space-m);
         --border-radius: 0;
 
         @media only screen and (min-width: 320px) {
-          --margin: var(--space-xl);
+          --margin: var(--space-l);
         }
 
         @media only screen and (min-width: 340px) {
@@ -77,11 +94,11 @@
         }
 
         @media only screen and (min-width: 400px) {
-          --margin: var(--space-xl);
+          --margin: var(--space-l);
         }
 
         @media only screen and (min-width: 468px) {
-          --margin: var(--space-xl);
+          --margin: var(--space-l);
           --margin-header: 0;
         }
 
@@ -168,8 +185,8 @@
 
         /* new colors */
         --background: hsl(0deg 0% 90%);
-        --background-middle: hsl(0deg 0% 95%);
-        --background-topmost: var(--color-gray-200);
+        --background-middle: var(--color-gray-200);
+        --background-topmost: white;
 
         --background-toggle: var(--color-gray-500);
 
@@ -206,9 +223,9 @@
         --background-wind-warning2: var(--color-red-500);
         --color--wind-warning: var(--color-light);
 
-        --map-water: hsl(199, 33%, 80%);
+        --map-water: hsl(199, 44%, 90%);
 
-        --map-land: var(--color-gray-500);
+        --map-land: var(--background-middle);
 
         --background-min: var(--color-blue-400);
         --background-max: var(--color-pink);
@@ -263,10 +280,6 @@
         --color-uv-low: var(--color-green);
         --color-uv-medium: rgb(250, 228, 179);
         --color-uv-high: rgb(245, 211, 199);
-      }
-
-      weather-app {
-        background: var(--background);
       }
 
       .seo-hidden {
