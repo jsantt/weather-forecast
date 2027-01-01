@@ -37,6 +37,10 @@ class WeatherTemperature extends LitElement {
         font-size: var(--font-size-xxl);
       }
 
+      :host(:not([large])) .celcius {
+        display: none;
+      }
+
       .value {
         color: var(--color-temperature-positive);
         font-size: var(--font-size-m);
@@ -49,6 +53,20 @@ class WeatherTemperature extends LitElement {
 
       .feels-like {
         font-style: italic;
+      }
+
+      .celcius,
+      .degree {
+        font-size: var(--font-size-s);
+        position: relative;
+        top: -0.2em;
+      }
+
+      :host([large]) .degree,
+      :host([large]) .celcius {
+        font-size: var(--font-size-m);
+        position: relative;
+        top: -1.04em;
       }
     `;
   }
@@ -75,7 +93,8 @@ class WeatherTemperature extends LitElement {
         .isFeelsLike
         ? 'feels-like'
         : ''}"
-      >${this.displayValue}°</span
+      >${this.displayValue}<span class="degree">°</span
+      ><span class="celcius">c</span></span
     >`;
   }
 }

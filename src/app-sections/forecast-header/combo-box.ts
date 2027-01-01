@@ -241,6 +241,7 @@ class ComboBox extends LitElement {
           aria-owns="combobox-list"
           aria-haspopup="true"
           aria-expanded="${this._open === true ? 'true' : 'false'}"
+          @click="${this.onInputClick}"
         >
           <input
             id="comboInput"
@@ -256,7 +257,6 @@ class ComboBox extends LitElement {
             name="paikka"
             aria-label="Sää paikassa"
             aria-autocomplete="list"
-            @click="${this.onInputClick}"
           />
           ${!this._open
             ? html`<svg-icon

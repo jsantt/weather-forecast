@@ -186,7 +186,7 @@ class WeatherNow extends LitElement {
         line-height: 1;
 
         justify-self: center;
-        padding-left: 18px;
+        padding-left: 8px;
         padding-bottom: var(--space-l);
       }
       .wind--now {
@@ -296,6 +296,7 @@ class WeatherNow extends LitElement {
             <w-temp
               large
               .temperature=${this.currentObservation?.temperature}
+              .feelsLike=${this.currentObservation?.feelsLike}
               ?showFeelsLike=${this.showFeelsLike}
             ></w-temp>
           </div>
