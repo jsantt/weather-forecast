@@ -306,6 +306,7 @@ class WeatherNow extends LitElement {
             .degrees="${this.currentObservation?.windDirection}"
             .windSpeed="${this.currentObservation?.wind}"
             .windGustSpeed="${this.currentObservation?.windGust}"
+            .rating="${this.currentObservation?.windRating ?? 0}"
             .isDayHighest="${true}"
             ?minimal=${!this.showWind}
           ></wind-icon>

@@ -11,6 +11,25 @@ import {
 } from './observation-helpers.js';
 import { property } from 'lit/decorators.js';
 import { getSmartSymbol } from './weather-symbol-name.ts';
+import { windClassification } from '../../app-sections/weather-days/wind-helper.js';
+
+const ADJUST_FOR_TESTING = false;
+const ADJUST_FOR_TESTING_VALUES = {
+  rain: 5,
+  snow: 5,
+  temperature: 20,
+  wind: 22,
+  windGust: 23,
+};
+
+function getObservationValue(
+  value: number,
+  property: keyof typeof ADJUST_FOR_TESTING_VALUES
+) {
+  return ADJUST_FOR_TESTING
+    ? value + ADJUST_FOR_TESTING_VALUES[property]
+    : value;
+}
 
 type Station = {
   cloudiness: number;
@@ -31,6 +50,7 @@ type Station = {
 
   windDirection: any;
   windGust: number;
+  windRating: number;
 
   calculated?: boolean;
   collision?: boolean;
@@ -180,6 +200,7 @@ class ObservationData extends LitElement {
       formattedObservations,
       'windGust'
     );
+    calculatedItem.windRating = windClassification(calculatedItem.wind);
 
     calculatedItem.windDirection = ObservationData.calculateWeights(
       formattedObservations,
@@ -513,6 +534,10 @@ class ObservationData extends LitElement {
     observationArray.forEach((observationLine) => {
       const singleValues = observationLine.trim().split(' ');
       const cloudiness = window.parseFloat(singleValues[11]); // n_man
+      const wind = getObservationValue(
+        window.parseFloat(singleValues[1]),
+        'wind'
+      );
 
       const station: Pick<
         Station,
@@ -520,6 +545,7 @@ class ObservationData extends LitElement {
         | 'wind'
         | 'windGust'
         | 'windDirection'
+        | 'windRating'
         | 'humidity'
         | 'dewPoint'
         | 'rain'
@@ -533,15 +559,22 @@ class ObservationData extends LitElement {
         | 'smartSymbol'
         | 'feelsLike'
       > = {
-        temperature: window.parseFloat(singleValues[0]), // t2m
-        wind: window.parseFloat(singleValues[1]), // ws_10min
-        windGust: window.parseFloat(singleValues[2]), // wg_10min
+        temperature: getObservationValue(
+          window.parseFloat(singleValues[0]),
+          'temperature'
+        ), // t2m
+        wind, // ws_10min
+        windGust: getObservationValue(
+          window.parseFloat(singleValues[2]),
+          'windGust'
+        ), // wg_10min
+        windRating: windClassification(wind),
         windDirection: window.parseFloat(singleValues[3]), // wd_10min
         humidity: window.parseFloat(singleValues[4]), // rh
         dewPoint: window.parseFloat(singleValues[5]), // td
-        rain: window.parseFloat(singleValues[6]), // r_1h
+        rain: getObservationValue(window.parseFloat(singleValues[6]), 'rain'), // r_1h
         rainExplanation: window.parseFloat(singleValues[7]), // ri_10min
-        snow: window.parseFloat(singleValues[8]), // snow_aws
+        snow: getObservationValue(window.parseFloat(singleValues[8]), 'snow'), // snow_aws
         pressure: window.parseFloat(singleValues[9]), // p_sea
         visibility: Math.round(window.parseFloat(singleValues[10]) / 1000), // vis
         cloudiness: cloudiness,

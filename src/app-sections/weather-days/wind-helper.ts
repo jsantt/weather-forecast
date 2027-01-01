@@ -1,4 +1,4 @@
-import { ForecastDay } from '../../backend-calls/forecast-data/forecast-data.ts';
+import type { ForecastDay } from '../../backend-calls/forecast-data/forecast-data.ts';
 
 /**
  * 8–13 m/s	navakkaa tuulta

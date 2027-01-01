@@ -21,6 +21,24 @@ import { feelsLike } from '../feels-like.ts';
 import { rainType } from './rain-type.ts';
 import { customElement, property } from 'lit/decorators.js';
 import { LocationCoordinates } from '../../app-sections/forecast-header/station-map.ts';
+import { windClassification } from '../../app-sections/weather-days/wind-helper.js';
+
+const ADJUST_FOR_TESTING = false;
+const ADJUST_FOR_TESTING_VALUES = {
+  temperature: 20,
+  wind: 22,
+  windGust: 23,
+  rain: 5,
+};
+
+function getForecastValue(
+  value: number,
+  property: keyof typeof ADJUST_FOR_TESTING_VALUES
+) {
+  return ADJUST_FOR_TESTING
+    ? value + ADJUST_FOR_TESTING_VALUES[property]
+    : value;
+}
 
 type ForecastResponse = {
   thunderProbability: HTMLAllCollection;
@@ -98,6 +116,7 @@ type ForecastHourPartial = {
   wind: number;
 
   windGust: number;
+  windRating: number;
   temperature: number;
 
   windDirection: number;
@@ -313,16 +332,22 @@ class ForecastData extends LitElement {
     const forecastDays: ForecastHour[] = [];
 
     for (let i = 0; i < response.temperature.length; i += 1) {
-      const temperatureValue = getValue(response.temperature[i]);
-      const windValue = getValue(response.wind[i]);
-      const windGustValue = getValue(response.windGust[i]);
+      const temperatureValue = getForecastValue(
+        getValue(response.temperature[i]),
+        'temperature'
+      );
+      const windValue = getForecastValue(getValue(response.wind[i]), 'wind');
+      const windGustValue = getForecastValue(
+        getValue(response.windGust[i]),
+        'windGust'
+      );
       const thunderProbability = Math.round(
         getValue(response.thunderProbability[i])
       );
       const humidityValue = getValue(response.humidity[i]);
       const roundWind = Math.round(windValue);
       const roundWindGust = Math.round(windGustValue);
-      const rain = getValue(response.rain[i]);
+      const rain = getForecastValue(getValue(response.rain[i]), 'rain');
       const rainProbability = getValue(response.rainProbability[i]);
       const pressure = Math.round(getValue(response.pressure[i]));
       const smartSymbol = getValue(response.smartSymbol[i]);
@@ -332,14 +357,21 @@ class ForecastData extends LitElement {
       let previousRoundWindGust = 0;
 
       if (i > 0) {
-        previousRoundWind = Math.round(getValue(response.wind[i - 1])) || 0;
+        previousRoundWind =
+          Math.round(
+            getForecastValue(getValue(response.wind[i - 1]), 'wind')
+          ) || 0;
         previousRoundWindGust =
-          Math.round(getValue(response.windGust[i - 1])) || 0;
+          Math.round(
+            getForecastValue(getValue(response.windGust[i - 1]), 'windGust')
+          ) || 0;
       }
 
       // next wind and wind gust
-      const nextWind = getValue(response.wind[i + 1]) || 0;
-      const nextWindGust = getValue(response.windGust[i + 1]) || 0;
+      const nextWind =
+        getForecastValue(getValue(response.wind[i + 1]), 'wind') || 0;
+      const nextWindGust =
+        getForecastValue(getValue(response.windGust[i + 1]), 'windGust') || 0;
 
       const nextRoundWind = Math.round(nextWind);
       const nextRoundWindGust = Math.round(nextWindGust);
@@ -360,6 +392,7 @@ class ForecastData extends LitElement {
         threeHourWindMax: Math.max(roundWind, previousRoundWind, nextRoundWind),
         windDirection: getValue(response.windDirection[i]),
         windGust: windGustValue,
+        windRating: windClassification(windValue),
         roundWindGust,
         threeHourWindMaxGust: Math.max(
           roundWindGust,
