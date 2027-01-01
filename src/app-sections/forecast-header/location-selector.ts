@@ -21,7 +21,7 @@ class LocationSelector extends LitElement {
       :host {
         display: block;
         margin-bottom: -0.5rem;
-        padding-left: var(--space-l);
+        padding-left: calc(var(--space-m) + var(--space-s));
       }
     `;
   }
