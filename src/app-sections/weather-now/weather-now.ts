@@ -18,8 +18,8 @@ type WeatherHourDisplay = {
   symbol?: number;
   symbolName: string;
   gridColumn: number;
-  temperatureText: string;
-  temperatureClass: string;
+  temperature: number | undefined;
+  feelsLike: number | undefined;
   windRating: number;
   isHighestWindGust: boolean;
   rainProbabilityText: string;
@@ -37,8 +37,11 @@ class WeatherNow extends LitElement {
   @property({ type: Boolean })
   showWind: boolean = false;
 
+  @property({ type: Boolean })
+  showFeelsLike: boolean = false;
+
   @state()
-  private selectedStation?: Station;
+  private currentObservation?: Station;
 
   @state()
   private bottomText = '';
@@ -72,21 +75,30 @@ class WeatherNow extends LitElement {
       .weatherToday_grid {
         display: grid;
         grid-template-columns: 2fr repeat(5, minmax(0, 1fr));
-        grid-template-rows: auto auto auto auto auto;
+        grid-template-rows: var(--space-m) auto auto auto auto auto auto;
       }
 
       .current-panel {
-        background-color: #f2f2f2;
+        background-color: var(--background);
         border-radius: 20px;
         grid-column: 1;
-        grid-row: 1 / 5;
+        grid-row: 1 / 6;
         z-index: 0;
+      }
+
+      .current-panel-small {
+        background-color: var(--background);
+        border-radius: 20px;
+        grid-column: 1;
+        grid-row: 6 / 6;
+        z-index: 0;
+        margin-top: var(--space-s);
       }
 
       .hour {
         color: var(--color-dark-and-light);
         font-size: var(--font-size-s);
-        grid-row: 1;
+        grid-row: 2;
         margin-bottom: var(--space-s);
         text-align: center;
       }
@@ -96,7 +108,7 @@ class WeatherNow extends LitElement {
       }
 
       .symbol {
-        grid-row: 2;
+        grid-row: 3;
         min-width: 0;
         position: relative;
         text-align: center;
@@ -112,19 +124,10 @@ class WeatherNow extends LitElement {
       }
 
       .temperature {
-        font-size: var(--font-size-m);
-        grid-row: 3;
+        grid-row: 4;
         margin: 0.2rem 0 0;
         text-align: center;
         z-index: var(--z-index-1);
-      }
-
-      .temperature--negative {
-        color: var(--color-temperature-negative);
-      }
-
-      .temperature--positive {
-        color: var(--color-dark-and-light);
       }
 
       .celcius {
@@ -134,7 +137,7 @@ class WeatherNow extends LitElement {
       }
 
       .wind {
-        grid-row: 4;
+        grid-row: 6;
         justify-self: center;
         margin-top: 0.8rem;
         min-height: 1.5rem;
@@ -155,7 +158,7 @@ class WeatherNow extends LitElement {
       .rain-chart {
         display: block;
         grid-column: 2 / -1;
-        grid-row: 5;
+        grid-row: 6;
         height: 50px;
         margin-top: -3rem;
         opacity: 0.6;
@@ -164,49 +167,41 @@ class WeatherNow extends LitElement {
       }
 
       .rainBar {
-        animation: growRainBars 0.3s ease-out;
         fill: var(--color-rain);
       }
 
-      @keyframes growRainBars {
-        0% {
-          transform: scaleY(0);
-          transform-origin: bottom;
-        }
-        100% {
-          transform: scaleY(1);
-          transform-origin: bottom;
-        }
-      }
-
       .hour--now {
+        grid-row: 1;
         justify-self: flex-start;
       }
 
       .symbol--now {
-        grid-row: 2 / span 2;
+        grid-row: 2 / span 3;
         justify-self: center;
-        margin-top: -20px;
       }
 
       .temperature--now {
-        font-family: var(--font-family-primary);
-        font-size: var(--font-size-xxl);
-        font-weight: var(--font-weight-bold);
         grid-column: 1;
         grid-row: 4;
-        line-height: 0.2;
+        line-height: 1;
 
         justify-self: center;
-        padding-left: 22px;
+        padding-left: 18px;
+        padding-bottom: var(--space-l);
+      }
+      .wind--now {
+        grid-row: 6;
+        grid-column: 1;
+        justify-self: center;
       }
       .header {
         display: flex;
         justify-content: space-between;
-        padding-bottom: var(--space-l);
+        padding-bottom: var(--space-m);
       }
       h2 {
         font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-bold);
         margin: 0;
         padding: 0;
       }
@@ -223,16 +218,13 @@ class WeatherNow extends LitElement {
 
   override willUpdate(changedProperties: PropertyValues<this>) {
     if (changedProperties.has('observationData')) {
-      const selectedStation = this.observationData?.find(
-        (station) => station.selectedStation === true
-      );
-      this.selectedStation = selectedStation;
-      const firstObservation = this.observationData?.at(0);
+      const currentObservation = this.observationData?.[0];
+      this.currentObservation = currentObservation;
       this.bottomText =
-        firstObservation?.wawaCode !== undefined
+        currentObservation?.wawaCode !== undefined
           ? getWeatherObservation(
-              firstObservation.wawaCode,
-              firstObservation.cloudiness
+              currentObservation.wawaCode,
+              currentObservation.cloudiness
             )
           : '';
     }
@@ -258,13 +250,8 @@ class WeatherNow extends LitElement {
           symbol,
           symbolName: getSymbolName(symbol) || 'sääsymboli',
           gridColumn: index + 2,
-          temperatureText: Number.isFinite(hour.temperature)
-            ? `${Math.round(hour.temperature)}°`
-            : '',
-          temperatureClass:
-            hour.temperature < 0
-              ? 'temperature--negative'
-              : 'temperature--positive',
+          temperature: hour.temperature,
+          feelsLike: hour.feelsLike,
           windRating: windClassification(hour.threeHourWindMax),
           isHighestWindGust: hour === highestWindGust,
           rainProbabilityText:
@@ -290,20 +277,37 @@ class WeatherNow extends LitElement {
 
         <div class="weatherToday_grid">
           <div class="current-panel" aria-hidden="true"></div>
+          <div class="current-panel-small" aria-hidden="true"></div>
           <div class="hour hour--now" style="grid-column: 1">
             <!--last-updated
-              .lastUpdated=${this.selectedStation?.timestamp}
+              .lastUpdated=${this.currentObservation?.timestamp}
             ></last-updated-->
           </div>
           <div class="symbol symbol--now" style="grid-column: 1">
-            <img width="80" height="80" src="assets/image/smart/light/11.svg" />
+            <img
+              width="80"
+              height="80"
+              src="assets/image/smart/light/${this.currentObservation
+                ?.smartSymbol ?? 11}.svg"
+              alt="Nykyinen sää"
+            />
           </div>
           <div class="temperature temperature--now">
-            ${Math.round(this.selectedStation?.temperature || 0)}<span
-              class="celcius"
-              >°c</span
-            >
+            <w-temp
+              large
+              .temperature=${this.currentObservation?.temperature}
+              ?showFeelsLike=${this.showFeelsLike}
+            ></w-temp>
           </div>
+          <wind-icon
+            class="wind wind--now"
+            style="grid-column: 1"
+            .degrees="${this.currentObservation?.windDirection}"
+            .windSpeed="${this.currentObservation?.wind}"
+            .windGustSpeed="${this.currentObservation?.windGust}"
+            .isDayHighest="${true}"
+            ?minimal=${!this.showWind}
+          ></wind-icon>
           ${this.weatherHours.map(
             (display) => html`
               <div class="hour" style="grid-column: ${display.gridColumn}">
@@ -327,10 +331,14 @@ class WeatherNow extends LitElement {
                 ></weather-symbol-small>
               </div>
               <div
-                class="temperature ${display.temperatureClass}"
+                class="temperature"
                 style="grid-column: ${display.gridColumn}"
               >
-                ${display.temperatureText}
+                <w-temp
+                  .temperature=${display.temperature}
+                  .feelsLike=${display.feelsLike}
+                  ?showFeelsLike=${this.showFeelsLike}
+                ></w-temp>
               </div>
               <wind-icon
                 class="wind"

@@ -249,6 +249,7 @@ class WeatherApp extends LitElement {
             .observationData=${this._observationData}
             .forecastHours=${this._weatherNowHours}
             ?showWind=${this._showWind}
+            ?showFeelsLike="${this._showFeelsLike}"
           ></weather-now>
         </weather-section>
 

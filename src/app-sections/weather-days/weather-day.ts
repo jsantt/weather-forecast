@@ -4,11 +4,11 @@ import './rain-bars.js';
 import './weather-description.js';
 import '../../common-components/weather-symbol-small.js';
 import '../../common-components/wind-icon.js';
+import '../../common-components/w-temp.js';
 import { windClassification } from './wind-helper.js';
 import { property } from 'lit/decorators.js';
 import { ForecastDay } from '../../backend-calls/forecast-data/forecast-data.js';
 import { getSymbolName } from '../../backend-calls/observation-data/weather-symbol-name.js';
-import { classMap } from 'lit/directives/class-map.js';
 
 class WeatherDay extends LitElement {
   static get is() {
@@ -355,7 +355,7 @@ class WeatherDay extends LitElement {
 
               <div class="hour">
                 ${this._isThird(index)
-                  ? html`${hour.hour}<sup class="hour-sign">00</sup>`
+                  ? html`${hour.hour < 10 ? html`0` : nothing}${hour.hour}`
                   : nothing}
               </div>
 
@@ -392,36 +392,12 @@ class WeatherDay extends LitElement {
                         : ''}
                     </div>
 
-                    <div
-                      class=${classMap({
-                        temperature: true,
-                        'temperature--negative': hour.temperature < 0,
-                        'temperature--positive': hour.temperature >= 0,
-                        'temperature--max': this.showFeelsLike
-                          ? hour.feelsLike ===
-                            this.forecastDay?.dayMaxFeelsVisible
-                          : hour.temperature ===
-                            this.forecastDay?.dayMaxTempVisible,
-                        'temperature--min': this.showFeelsLike
-                          ? hour.feelsLike ===
-                            this.forecastDay?.dayMaxFeelsVisible
-                          : hour.temperature ===
-                            this.forecastDay?.dayMinTempVisible,
-                      })}
-                    >
-                      <span>
-                        ${Number.isFinite(hour.temperature) === true
-                          ? html`${this.showFeelsLike === true
-                              ? html`<span class="feels-like"
-                                  >${hour.feelsLike}°</span
-                                >`
-                              : html`${WeatherDay.round(hour.temperature)}<span
-                                    class="celcius"
-                                    >°</span
-                                  >`} `
-                          : ''}
-                      </span>
-                    </div>
+                    <w-temp
+                      class="temperature"
+                      .temperature=${hour.temperature}
+                      .feelsLike=${hour.feelsLike}
+                      ?showFeelsLike=${this.showFeelsLike}
+                    ></w-temp>
 
                     ${this.showPressure
                       ? html` <div class="pressure">${hour.pressure}</div> `

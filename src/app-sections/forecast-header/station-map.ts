@@ -132,13 +132,13 @@ class StationMap extends LitElement {
 
       .station-value {
         font-size: 0.11px;
-
         text-rendering: optimizeLegibility;
       }
 
       .station-name {
         font-size: 0.1px;
         pointer-events: none;
+        stroke: var(--background-topmost);
       }
 
       .station-unit {
@@ -146,8 +146,8 @@ class StationMap extends LitElement {
       }
 
       text {
-        fill: var(--color-dark-and-light);
-        font-weight: 600;
+        fill: var(--color-temperature-positive);
+        font-weight: 500;
       }
 
       text.selected-station {
@@ -289,7 +289,7 @@ class StationMap extends LitElement {
               return svg`<text
                 class="station-name selected-station"
                 paint-order="stroke"
-                stroke="white"
+        
                 stroke-width="0.02"
                 text-anchor="middle"
                 x="${observation.lonForMap}"

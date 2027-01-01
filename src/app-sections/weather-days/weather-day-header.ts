@@ -91,10 +91,6 @@ class WeatherDayHeader extends LitElement {
         justify-self: left;
       }
 
-      .temperature--negative {
-        color: var(--color-temperature-negative);
-      }
-
       .feels-like {
         font-style: italic;
       }
@@ -108,7 +104,7 @@ class WeatherDayHeader extends LitElement {
         font-weight: var(--font-weight-normal);
       }
 
-      .hide span {
+      .hide {
         display: none;
       }
       .divider {
@@ -145,23 +141,14 @@ class WeatherDayHeader extends LitElement {
         class=${classMap({
           temperature: true,
           'temperature--min': true,
-          'temperature--negative':
-            this.forecastDay.dayMinTemp !== undefined &&
-            this.forecastDay.dayMinTemp < 0,
-          'temperature--positive':
-            this.forecastDay.dayMinTemp !== undefined &&
-            this.forecastDay.dayMinTemp >= 0,
           hide: this.expanded,
         })}
       >
-        <span>
-          ${this.showFeelsLike === true
-            ? html`<span class="feels-like"
-                >${this.forecastDay.dayMinFeels}°</span
-              >`
-            : html`${this.forecastDay.dayMinTemp !== undefined &&
-              Math.round(this.forecastDay.dayMinTemp)}°`}
-        </span>
+        <w-temp
+          .temperature=${this.forecastDay.dayMinTemp}
+          .feelsLike=${this.forecastDay.dayMinFeels}
+          ?showFeelsLike=${this.showFeelsLike}
+        ></w-temp>
       </div>
 
       <div
@@ -177,23 +164,14 @@ class WeatherDayHeader extends LitElement {
         class=${classMap({
           temperature: true,
           'temperature--max': true,
-          'temperature--negative':
-            this.forecastDay.dayMaxTemp !== undefined &&
-            this.forecastDay.dayMaxTemp < 0,
-          'temperature--positive':
-            this.forecastDay.dayMaxTemp !== undefined &&
-            this.forecastDay.dayMaxTemp >= 0,
           hide: this.expanded,
         })}
       >
-        <span>
-          ${this.showFeelsLike === true
-            ? html`<span class="feels-like"
-                >${this.forecastDay.dayMaxFeels}°</span
-              >`
-            : html`${this.forecastDay.dayMaxTemp !== undefined &&
-              Math.round(this.forecastDay.dayMaxTemp)}°`}
-        </span>
+        <w-temp
+          .temperature=${this.forecastDay.dayMaxTemp}
+          .feelsLike=${this.forecastDay.dayMaxFeels}
+          ?showFeelsLike=${this.showFeelsLike}
+        ></w-temp>
       </div>
 
       <div class="symbols fade">
