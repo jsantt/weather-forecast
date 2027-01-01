@@ -14,22 +14,6 @@ import { getSmartSymbol } from './weather-symbol-name.ts';
 import { windClassification } from '../../app-sections/weather-days/wind-helper.js';
 
 const ADJUST_FOR_TESTING = false;
-const ADJUST_FOR_TESTING_VALUES = {
-  rain: 5,
-  snow: 5,
-  temperature: 20,
-  wind: 22,
-  windGust: 23,
-};
-
-function getObservationValue(
-  value: number,
-  property: keyof typeof ADJUST_FOR_TESTING_VALUES
-) {
-  return ADJUST_FOR_TESTING
-    ? value + ADJUST_FOR_TESTING_VALUES[property]
-    : value;
-}
 
 type Station = {
   cloudiness: number;
@@ -69,6 +53,52 @@ type Station = {
 
   normalizedWeight?: number;
 };
+
+type ObservationTestingValues = Pick<
+  Station,
+  | 'cloudiness'
+  | 'dewPoint'
+  | 'humidity'
+  | 'pressure'
+  | 'rain'
+  | 'rainExplanation'
+  | 'snow'
+  | 'temperature'
+  | 'visibility'
+  | 'wind'
+  | 'windGust'
+>;
+
+type ObservationTestingSetting = {
+  enabled: boolean;
+  value: number;
+};
+
+// Enable one value to test that map view, or set ADJUST_FOR_TESTING to adjust all.
+const ADJUST_FOR_TESTING_VALUES: Record<
+  keyof ObservationTestingValues,
+  ObservationTestingSetting
+> = {
+  cloudiness: { enabled: false, value: 7 }, // Manual view only
+  dewPoint: { enabled: false, value: 16 }, // Also enable temperature at 20°C+
+  humidity: { enabled: false, value: 90 }, // Manual view only
+  pressure: { enabled: false, value: 989 }, // <990 low; use 1030 for high
+  rain: { enabled: false, value: 5 }, // One-hour amount; map uses rainExplanation
+  rainExplanation: { enabled: false, value: 5 }, // >=5 mm/h selects rain
+  snow: { enabled: false, value: 1 }, // >=1 cm
+  temperature: { enabled: false, value: 20 }, // Dew point view needs >=20°C
+  visibility: { enabled: false, value: 1 }, // <=1 km
+  wind: { enabled: false, value: 14 }, // >=14 m/s; >=21 for strong wind
+  windGust: { enabled: false, value: 23 },
+};
+
+function getObservationValue(
+  value: number,
+  property: keyof ObservationTestingValues
+) {
+  const setting = ADJUST_FOR_TESTING_VALUES[property];
+  return ADJUST_FOR_TESTING || setting.enabled ? setting.value : value;
+}
 
 type Place = {
   geoid: string;
@@ -225,6 +255,11 @@ class ObservationData extends LitElement {
     calculatedItem.rain = ObservationData.calculateWeights(
       formattedObservations,
       'rain'
+    );
+
+    calculatedItem.rainExplanation = ObservationData.calculateWeights(
+      formattedObservations,
+      'rainExplanation'
     );
 
     calculatedItem.visibility = ObservationData.calculateWeights(
@@ -533,7 +568,10 @@ class ObservationData extends LitElement {
 
     observationArray.forEach((observationLine) => {
       const singleValues = observationLine.trim().split(' ');
-      const cloudiness = window.parseFloat(singleValues[11]); // n_man
+      const cloudiness = getObservationValue(
+        window.parseFloat(singleValues[11]),
+        'cloudiness'
+      ); // n_man
       const wind = getObservationValue(
         window.parseFloat(singleValues[1]),
         'wind'
@@ -570,13 +608,28 @@ class ObservationData extends LitElement {
         ), // wg_10min
         windRating: windClassification(wind),
         windDirection: window.parseFloat(singleValues[3]), // wd_10min
-        humidity: window.parseFloat(singleValues[4]), // rh
-        dewPoint: window.parseFloat(singleValues[5]), // td
+        humidity: getObservationValue(
+          window.parseFloat(singleValues[4]),
+          'humidity'
+        ), // rh
+        dewPoint: getObservationValue(
+          window.parseFloat(singleValues[5]),
+          'dewPoint'
+        ), // td
         rain: getObservationValue(window.parseFloat(singleValues[6]), 'rain'), // r_1h
-        rainExplanation: window.parseFloat(singleValues[7]), // ri_10min
+        rainExplanation: getObservationValue(
+          window.parseFloat(singleValues[7]),
+          'rainExplanation'
+        ), // ri_10min
         snow: getObservationValue(window.parseFloat(singleValues[8]), 'snow'), // snow_aws
-        pressure: window.parseFloat(singleValues[9]), // p_sea
-        visibility: Math.round(window.parseFloat(singleValues[10]) / 1000), // vis
+        pressure: getObservationValue(
+          window.parseFloat(singleValues[9]),
+          'pressure'
+        ), // p_sea
+        visibility: getObservationValue(
+          Math.round(window.parseFloat(singleValues[10]) / 1000),
+          'visibility'
+        ), // vis
         cloudiness: cloudiness,
         wawaCode: window.parseFloat(singleValues[12]), // wawa
         detailsVisible: false,

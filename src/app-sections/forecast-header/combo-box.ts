@@ -36,6 +36,9 @@ class ComboBox extends LitElement {
   @state()
   private _previousValue?: string;
 
+  @state()
+  private updateSmoothExpand = false;
+
   static get styles() {
     return css`
       :host {
@@ -241,10 +244,10 @@ class ComboBox extends LitElement {
           aria-owns="combobox-list"
           aria-haspopup="true"
           aria-expanded="${this._open === true ? 'true' : 'false'}"
-          @click="${this.onInputClick}"
         >
           <input
             id="comboInput"
+            @click="${this.onInputClick}"
             @input=${() => this.onInput()}
             @keydown=${this.onKeyPress}
             autocomplete="off"
@@ -260,6 +263,7 @@ class ComboBox extends LitElement {
           />
           ${!this._open
             ? html`<svg-icon
+                @click="${this.onInputClick}"
                 class="select"
                 path="assets/image/icons.svg#caret-down"
               ></svg-icon>`
@@ -271,7 +275,10 @@ class ComboBox extends LitElement {
                 path="assets/image/icons.svg#close"
               ></svg-icon>`
             : nothing}
-          <smooth-expand ?expanded="${this._open}">
+          <smooth-expand
+            ?expanded="${this._open}"
+            ?updateOnChange="${this.updateSmoothExpand}"
+          >
             <ul
               @mouseover="${this.clearSelected}"
               id="combobox-list"
@@ -279,11 +286,12 @@ class ComboBox extends LitElement {
               role="listbox"
             >
               ${this._filteredItems.map((item) => {
-                return html` <li tabindex="-1" @click="${this.onItemClick}">
-                  <a href="${item.city}">
-                    ${this.highlightMatch(item.city)}
-                    <input type="hidden" .value="${item.city}" />
-                  </a>
+                return html` <li
+                  tabindex="-1"
+                  role="option"
+                  @click="${() => this.selectItem(item.city)}"
+                >
+                  ${this.highlightMatch(item.city)}
                 </li>`;
               })}
             </ul>
@@ -296,6 +304,8 @@ class ComboBox extends LitElement {
   private onInput() {
     this.typedValue = this.combobox.value;
     this._filteredItems = this.filterItems(this.typedValue);
+    this._focusIndex = -1;
+    this.updateSmoothExpand = !this.updateSmoothExpand;
     this.openCombobox();
   }
 
@@ -317,6 +327,10 @@ class ComboBox extends LitElement {
   }
 
   onInputClick() {
+    if (this._open) {
+      return;
+    }
+
     if (this.currentValue !== undefined && this.currentValue.length > 0) {
       this._previousValue = this.currentValue;
     }
@@ -340,17 +354,26 @@ class ComboBox extends LitElement {
   private setFocus(itemIndex: number) {
     this.clearSelected();
 
-    const items = this.shadowRoot?.querySelectorAll('li');
+    const list =
+      this.shadowRoot?.querySelector<HTMLUListElement>('#combobox-list');
+    const items = list?.querySelectorAll('li');
 
-    if (!items) {
+    if (!list || !items) {
       return;
     }
 
     if (items[itemIndex] === undefined) {
       this._focusIndex = -1;
     } else {
-      items[itemIndex].setAttribute('aria-selected', 'true');
-      items[itemIndex].scrollIntoView(false);
+      const item = items[itemIndex];
+      item.setAttribute('aria-selected', 'true');
+      const itemRect = item.getBoundingClientRect();
+      const listRect = list.getBoundingClientRect();
+      if (itemRect.bottom > listRect.bottom) {
+        list.scrollTop += itemRect.bottom - listRect.bottom;
+      } else if (itemRect.top < listRect.top) {
+        list.scrollTop -= listRect.top - itemRect.top;
+      }
     }
   }
 
@@ -390,13 +413,7 @@ class ComboBox extends LitElement {
     }
   }
 
-  private onItemClick(event) {
-    let clickedElement = event.target.querySelector('input');
-    if (clickedElement === null) {
-      clickedElement = event.target.parentElement.querySelector('input');
-    }
-
-    const selectedValue = clickedElement.value;
+  private selectItem(selectedValue: string) {
     this.currentValue = selectedValue;
     this.typedValue = selectedValue;
     this.dispatch('combo-box.new-value', selectedValue);
@@ -414,41 +431,43 @@ class ComboBox extends LitElement {
    * Handle keyboard navigation
    * @param {*} event
    */
-  private onKeyPress(event: KeyboardEvent) {
-    const items = this.shadowRoot?.querySelectorAll('li') ?? [];
-    const lastIndex = items.length - 1;
+  private async onKeyPress(event: KeyboardEvent) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
 
-    switch (event.keyCode) {
-      case 40 /* arrow DOWN */:
+      if (!this._open) {
+        this._filteredItems = this.filterItems(this.typedValue);
+        this._focusIndex = -1;
+        this.updateSmoothExpand = !this.updateSmoothExpand;
+        this.openCombobox();
+        await this.updateComplete;
+      }
+
+      const lastIndex = this._filteredItems.length - 1;
+      if (event.key === 'ArrowDown') {
         if (this._focusIndex < lastIndex) {
           this._focusIndex += 1;
         }
-
-        this.setFocus(this._focusIndex);
-        break;
-
-      case 38 /* arrow UP */:
-        if (this._focusIndex > 0) {
-          this._focusIndex -= 1;
-        }
-        this.setFocus(this._focusIndex);
-        break;
-
-      case 13: {
-        /* If the ENTER key is pressed, prevent the form from being submitted, */
-        event.preventDefault();
-
-        // and simulate a click on the "focused" item
-        const selectedItem = items[this._focusIndex];
-        if (selectedItem !== undefined) {
-          selectedItem.click();
-        }
-        break;
+      } else if (this._focusIndex === -1) {
+        this._focusIndex = lastIndex;
+      } else if (this._focusIndex > 0) {
+        this._focusIndex -= 1;
       }
-      case 27:
-        this.closeCombobox();
-        break;
-      default:
+      this.setFocus(this._focusIndex);
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (this._open && this._filteredItems[this._focusIndex]) {
+        this.selectItem(this._filteredItems[this._focusIndex].city);
+      }
+      return;
+    }
+
+    if (event.key === 'Escape' && this._open) {
+      event.preventDefault();
+      this.closeCombobox();
     }
   }
 

@@ -31,6 +31,11 @@ type WindMapMarker = {
   yPercent: number;
 };
 
+type AutomaticMapSelection = {
+  view: MapDataView;
+  reason: string;
+};
+
 const MAP_DATA_OPTIONS: Array<SegmentedControlOption & { value: MapDataView }> =
   [
     { label: 'Lämpötila', value: 'weather' },
@@ -43,6 +48,18 @@ const MAP_DATA_OPTIONS: Array<SegmentedControlOption & { value: MapDataView }> =
     { label: 'Kastepiste', value: 'dewPoint' },
     { label: 'Pilvisyys', value: 'cloudiness' },
   ];
+
+const AUTO_VIEW_THRESHOLDS = {
+  strongWindRating: 3,
+  windyRating: 2,
+  heavyRainMmPerHour: 5,
+  lowVisibilityKm: 1,
+  snowDepthCm: 1,
+  lowPressureHpa: 990,
+  highPressureHpa: 1030,
+  warmTemperatureC: 20,
+  humidDewPointC: 16,
+};
 
 const NEARBY_STATION_OPTIONS: SegmentedControlOption[] = [
   { label: 'Sääasemat lähellä', value: 'nearby' },
@@ -76,6 +93,9 @@ class StationMap extends LitElement {
   private mapDataView: MapDataView = 'weather';
 
   @state()
+  private mapDataReason = '';
+
+  @state()
   private windMarkers: WindMapMarker[] = [];
 
   @state()
@@ -91,12 +111,15 @@ class StationMap extends LitElement {
         background: var(--map-water);
         display: block;
         border-radius: 0;
-
-        aspect-ratio: 2.2 / 1.85;
+        height: 100%;
+        left: 0;
+        position: absolute;
+        top: 0;
         width: 100%;
       }
 
       .map-panel {
+        aspect-ratio: 2.2 / 1.85;
         background: var(--map-water);
         border-radius: var(--border-radius);
         overflow: hidden;
@@ -104,7 +127,7 @@ class StationMap extends LitElement {
       }
 
       .wind-overlays {
-        aspect-ratio: 2.2 / 1.85;
+        height: 100%;
         left: 0;
         pointer-events: none;
         position: absolute;
@@ -120,7 +143,39 @@ class StationMap extends LitElement {
       .data-selector {
         --border-radius: 0;
 
-        padding: 0 var(--space-l) var(--space-l) var(--space-l);
+        box-sizing: border-box;
+        padding: 0 var(--space-l) var(--space-l);
+        bottom: 0;
+        left: 0;
+        position: absolute;
+        width: 100%;
+        z-index: var(--z-index-2);
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        padding: var(--space-l) var(--space-l) 0;
+        left: 0;
+        position: absolute;
+        right: 0;
+        top: 0;
+        z-index: var(--z-index-2);
+      }
+
+      h2 {
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-bold);
+        margin: 0;
+        padding: 0;
+        background: var(--background-middle);
+        padding: var(--space-s);
+        border-radius: 99px;
+      }
+
+      .heading-small {
+        font-size: var(--font-size-xs);
+        padding-left: var(--space-s);
       }
 
       .nearby-selector {
@@ -172,6 +227,9 @@ class StationMap extends LitElement {
         padding: var(--space-l) var(--space-m) var(--space-xl) var(--space-m);
         --color: var(--color-gray-100);
       }
+      .dot {
+        padding: 0 var(--space-s);
+      }
     `;
   }
 
@@ -198,6 +256,10 @@ class StationMap extends LitElement {
 
     return html`
       <div class="map-panel">
+        <div class="header">
+          <h2>Sääasemat lähellä</h2>
+          <div class="heading-small" aria-live="polite"></div>
+        </div>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           xmlns:xlink="http://www.w3.org/1999/xlink"
@@ -313,12 +375,12 @@ class StationMap extends LitElement {
               )}
             </div>`
           : ''}
-        <segmented-control
+        <!--segmented-control
           class="nearby-selector"
           label="Sääasemat"
           .options=${NEARBY_STATION_OPTIONS}
           .value=${'nearby'}
-        ></segmented-control>
+        ></segmented-control-->
         <segmented-control
           class="data-selector"
           label="Kartalla näytettävä tieto"
@@ -332,6 +394,14 @@ class StationMap extends LitElement {
   }
 
   override willUpdate(changedProperties: PropertyValues<this>) {
+    if (changedProperties.has('observationData')) {
+      const selection = StationMap.getAutomaticMapSelection(
+        this.observationData
+      );
+      this.mapDataView = selection.view;
+      this.mapDataReason = selection.reason;
+    }
+
     if (
       changedProperties.has('observationData') ||
       changedProperties.has('location')
@@ -369,6 +439,86 @@ class StationMap extends LitElement {
     }
   }
 
+  private static getAutomaticMapSelection(
+    observations: Station[] = []
+  ): AutomaticMapSelection {
+    const observation =
+      observations.find((item) => item.selectedStation) ?? observations[0];
+
+    if (!observation) {
+      return {
+        view: 'weather',
+        reason: 'Näytetään lämpötila, kun muuta ei korostu.',
+      };
+    }
+
+    if (observation.windRating >= AUTO_VIEW_THRESHOLDS.strongWindRating) {
+      return { view: 'wind', reason: 'Tuuli on poikkeuksellisen voimakasta.' };
+    }
+
+    if (
+      Number.isFinite(observation.rainExplanation) &&
+      observation.rainExplanation >= AUTO_VIEW_THRESHOLDS.heavyRainMmPerHour
+    ) {
+      return { view: 'rain', reason: 'Sateen rankkuus on nyt suuri.' };
+    }
+
+    if (
+      Number.isFinite(observation.visibility) &&
+      observation.visibility <= AUTO_VIEW_THRESHOLDS.lowVisibilityKm
+    ) {
+      return { view: 'visibility', reason: 'Näkyvyys on heikko.' };
+    }
+
+    if (observation.windRating >= AUTO_VIEW_THRESHOLDS.windyRating) {
+      return { view: 'wind', reason: 'Tuuli on kovaa.' };
+    }
+
+    if (
+      Number.isFinite(observation.snow) &&
+      observation.snow >= AUTO_VIEW_THRESHOLDS.snowDepthCm
+    ) {
+      return { view: 'snow', reason: 'Lumitilanne' };
+    }
+
+    if (
+      Number.isFinite(observation.pressure) &&
+      observation.pressure < AUTO_VIEW_THRESHOLDS.lowPressureHpa
+    ) {
+      return {
+        view: 'pressure',
+        reason: 'Ilmanpaine on poikkeuksellisen matala.',
+      };
+    }
+
+    if (
+      Number.isFinite(observation.pressure) &&
+      observation.pressure >= AUTO_VIEW_THRESHOLDS.highPressureHpa
+    ) {
+      return {
+        view: 'pressure',
+        reason: 'Ilmanpaine on poikkeuksellisen korkea.',
+      };
+    }
+
+    if (
+      Number.isFinite(observation.temperature) &&
+      observation.temperature >= AUTO_VIEW_THRESHOLDS.warmTemperatureC &&
+      Number.isFinite(observation.dewPoint) &&
+      observation.dewPoint >= AUTO_VIEW_THRESHOLDS.humidDewPointC
+    ) {
+      return {
+        view: 'dewPoint',
+        reason: 'Lämmin ja kostea ilma voi tuntua hiostavalta.',
+      };
+    }
+
+    return {
+      view: 'weather',
+      reason: '',
+    };
+  }
+
   private onMapDataViewChange(event: CustomEvent<string>) {
     const nextView = MAP_DATA_OPTIONS.find(
       (option) => option.value === event.detail
@@ -378,6 +528,7 @@ class StationMap extends LitElement {
     }
 
     this.mapDataView = nextView;
+    this.mapDataReason = '';
   }
 
   private shouldDisplayObservation(observation: Station): boolean {

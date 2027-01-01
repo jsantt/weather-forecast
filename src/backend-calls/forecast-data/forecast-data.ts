@@ -26,9 +26,9 @@ import { windClassification } from '../../app-sections/weather-days/wind-helper.
 const ADJUST_FOR_TESTING = false;
 const ADJUST_FOR_TESTING_VALUES = {
   temperature: 20,
-  wind: 22,
+  wind: 12,
   windGust: 23,
-  rain: 5,
+  rain: 1,
 };
 
 function getForecastValue(

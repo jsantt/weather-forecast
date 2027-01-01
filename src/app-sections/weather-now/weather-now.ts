@@ -1,4 +1,4 @@
-import { css, html, LitElement, svg, type PropertyValues } from 'lit';
+import { css, html, LitElement, nothing, svg, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import type { Station } from '../../backend-calls/observation-data/observation-data.ts';
 import type { ForecastHour } from '../../backend-calls/forecast-data/forecast-data.ts';
@@ -93,6 +93,9 @@ class WeatherNow extends LitElement {
         grid-row: 6 / 6;
         z-index: 0;
         margin-top: var(--space-s);
+      }
+      .weatherToday_grid:not(:has(.wind--now)) .current-panel-small {
+        display: none;
       }
 
       .hour {
@@ -300,16 +303,18 @@ class WeatherNow extends LitElement {
               ?showFeelsLike=${this.showFeelsLike}
             ></w-temp>
           </div>
-          <wind-icon
-            class="wind wind--now"
-            style="grid-column: 1"
-            .degrees="${this.currentObservation?.windDirection}"
-            .windSpeed="${this.currentObservation?.wind}"
-            .windGustSpeed="${this.currentObservation?.windGust}"
-            .rating="${this.currentObservation?.windRating ?? 0}"
-            .isDayHighest="${true}"
-            ?minimal=${!this.showWind}
-          ></wind-icon>
+          ${(this.currentObservation?.windRating ?? 0) > 1 || this.showWind
+            ? html`<wind-icon
+                class="wind wind--now"
+                style="grid-column: 1"
+                .degrees="${this.currentObservation?.windDirection}"
+                .windSpeed="${this.currentObservation?.wind}"
+                .windGustSpeed="${this.currentObservation?.windGust}"
+                .rating="${this.currentObservation?.windRating ?? 0}"
+                .isDayHighest="${true}"
+                ?minimal=${!this.showWind}
+              ></wind-icon>`
+            : nothing}
           ${this.weatherHours.map(
             (display) => html`
               <div class="hour" style="grid-column: ${display.gridColumn}">
@@ -342,16 +347,18 @@ class WeatherNow extends LitElement {
                   ?showFeelsLike=${this.showFeelsLike}
                 ></w-temp>
               </div>
-              <wind-icon
-                class="wind"
-                style="grid-column: ${display.gridColumn}"
-                .degrees="${display.hour.windDirection}"
-                .rating="${display.windRating}"
-                .windSpeed="${display.hour.threeHourWindMax}"
-                .windGustSpeed="${display.hour.threeHourWindMaxGust}"
-                ?minimal=${!this.showWind}
-                ?isDayHighest=${display.isHighestWindGust}
-              ></wind-icon>
+              ${display.windRating > 1 || this.showWind
+                ? html`<wind-icon
+                    class="wind"
+                    style="grid-column: ${display.gridColumn}"
+                    .degrees="${display.hour.windDirection}"
+                    .rating="${display.windRating}"
+                    .windSpeed="${display.hour.threeHourWindMax}"
+                    .windGustSpeed="${display.hour.threeHourWindMaxGust}"
+                    ?minimal=${!this.showWind}
+                    ?isDayHighest=${display.isHighestWindGust}
+                  ></wind-icon>`
+                : nothing}
             `
           )}
           <svg
